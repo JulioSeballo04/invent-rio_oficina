@@ -17,12 +17,5 @@ service cloud.firestore {
       allow read: if true;
       allow write: if autorizado();
     }
-
-    // Marca quem já criou a senha (para o app saber se é primeiro acesso).
-    match /usuarios/{u} {
-      allow read: if true;
-      allow create: if autorizado() && request.auth.token.email == u + '@localizador.app';
-      allow update, delete: if false;
-    }
   }
 }
