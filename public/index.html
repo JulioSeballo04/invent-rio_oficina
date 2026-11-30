@@ -270,7 +270,7 @@ ul>li:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line));border-le
     <h2 id="tLogin">Acesso restrito</h2>
     <div class="sub" id="motivo">Para alterar a lista, entre com seu usuário.</div>
     <form id="fLogin" novalidate>
-      <div><label for="usr">Usuário</label><input id="usr" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nome.sobrenome"></div>
+      <div><label for="usr">Usuário</label><input id="usr" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nome.sobrenome (ex.: julio.seballo)"></div>
       <div><label for="pwd">Senha</label><input id="pwd" type="password" autocomplete="current-password"></div>
       <div class="note" id="noteLogin" style="margin:0"></div>
       <div class="btns"><button type="button" class="sec" data-close>Cancelar</button><button class="pri" id="btnLogin">Entrar</button></div>
@@ -585,7 +585,8 @@ const msgAuth=e=>{const c=e&&e.code||'';
 $('fLogin').addEventListener('submit',async e=>{
   e.preventDefault();
   const btn=$('btnLogin');if(btn.disabled)return;
-  const u=$('usr').value.trim().toLowerCase(),p=$('pwd').value;
+  // aceita "julio.seballo" ou o e-mail completo "julio.seballo@localizador.app"
+  const u=$('usr').value.trim().toLowerCase().replace(/@.*$/,''),p=$('pwd').value;
   if(!u)return nl('Digite seu usuário.',true);
   if(!USUARIOS.includes(u))return nl('Usuário não autorizado. Confira se digitou certo (ex.: nome.sobrenome).',true);
   if(!p)return nl('Digite a senha.',true);
