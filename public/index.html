@@ -15,7 +15,7 @@
    LAYOUT: início com busca e cartões; lista com voltar, busca e ações; login em janela sobreposta. */
 :root{color-scheme:light dark;
 --bg:light-dark(#e9ebe6,#131614);--card:light-dark(#fff,#1d221f);--ink:light-dark(#151916,#eef1ec);
---mut:light-dark(#5d655f,#a2aba4);--line:light-dark(#d3d7d0,#2e3530);--acc:#e2531f;--acc2:light-dark(#b93d10,#ff8a5b);
+--mut:light-dark(#5d655f,#a2aba4);--line:light-dark(#d3d7d0,#2e3530);--acc:#0b5cad;--acc-h:#084a8c;--acc2:light-dark(#0a4f97,#7db3f0);--err:light-dark(#c0362c,#ff8a7a);
 --code:light-dark(#151916,#eef1ec);--codeink:light-dark(#fff,#131614)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -28,7 +28,7 @@ h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
 .demo{font-size:13px;color:var(--mut);margin:10px 0 0}
 button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:9px;border:0;padding:0 16px;cursor:pointer;white-space:nowrap;color:var(--ink);background:transparent}
 button:disabled{opacity:.45;cursor:not-allowed}
-.pri{background:var(--acc);color:#fff}.pri:hover{background:#c9461a}
+.pri{background:var(--acc);color:#fff}.pri:hover{background:var(--acc-h)}
 .sec{border:1.5px solid var(--line);background:var(--card)}.sec:hover{border-color:var(--ink)}
 input,select{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;min-height:44px}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -75,6 +75,15 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-botto
 .dep span{font-size:14px;color:var(--mut)}
 .dep .chev{color:var(--mut);flex:none}
 .dep.all{grid-column:1/-1;background:var(--code);color:var(--codeink);border-color:var(--code)}
+.dep.add{border-style:dashed;border-width:2px;color:var(--acc2);background:transparent;justify-content:center;min-height:64px}
+.dep.add:hover{background:var(--card)}
+.dep.add .ico{background:transparent;color:var(--acc2);border:2px solid currentColor;width:38px;height:38px}
+.icos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.icos label{margin:0;cursor:pointer}
+.icos input{position:absolute;opacity:0;width:1px;height:1px}
+.icos span{display:grid;place-items:center;height:52px;border:2px solid var(--line);border-radius:11px;color:var(--ink);background:var(--bg)}
+.icos input:checked+span{border-color:var(--acc);background:var(--card);color:var(--acc2)}
+.icos input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
 .dep.all span,.dep.all .chev{color:inherit;opacity:.75}.dep.all .ico{background:var(--acc);color:#fff}
 /* lista */
 .back{color:var(--mut);padding:0 8px 0 0;min-height:36px}.back:hover{color:var(--acc2)}
@@ -97,7 +106,7 @@ li.nb{grid-template-columns:minmax(0,1fr) auto}
 .lock{font-size:12px;margin-right:3px}
 .empty{text-align:center;color:var(--mut);padding:30px 16px;border:2px dashed var(--line);border-radius:12px}
 .note{font-size:14px;color:var(--mut);min-height:1.4em;margin:8px 0 0}
-.note.err{color:var(--acc2)}
+.note.err{color:var(--err)}
 /* janela */
 .ov{position:fixed;inset:0;background:rgba(10,12,11,.55);display:grid;place-items:center;padding:16px;z-index:10}
 .dlg{background:var(--card);color:var(--ink);border-radius:16px;padding:20px;width:min(440px,100%);box-shadow:0 30px 60px -20px rgba(0,0,0,.5);max-height:calc(100vh - 32px);overflow:auto}
@@ -107,7 +116,7 @@ li.nb{grid-template-columns:minmax(0,1fr) auto}
 .dlg.wide{width:min(720px,100%)}
 .dup{border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;border:1.5px solid}
 .dup.warn{background:light-dark(#fff4e5,#2b2113);border-color:#e9a23b;color:var(--ink)}
-.dup.bad{background:light-dark(#fdecea,#2d1512);border-color:var(--acc);color:var(--ink)}
+.dup.bad{background:light-dark(#fdecea,#2d1512);border-color:var(--err);color:var(--ink)}
 .dup b{display:block;margin-bottom:2px}
 .dup ul{display:block;margin:4px 0 0;padding-left:18px}.dup li{display:list-item;background:none;border:0;padding:0;margin:0}
 .hit{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 6px;margin-bottom:12px}
@@ -127,7 +136,7 @@ th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mut)}
 .st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
 .st.ok{background:light-dark(#e3f1e6,#16301d);color:light-dark(#1d6b33,#8fd6a3)}
 .st.warn{background:light-dark(#fff1d6,#33270f);color:light-dark(#8a5a00,#f2c46b)}
-.st.dupl{background:light-dark(#fde3df,#3a1a15);color:var(--acc2)}
+.st.dupl{background:light-dark(#fde3df,#3a1a15);color:var(--err)}
 .resumo{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .who{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border-radius:9px;padding:6px 6px 6px 12px;font-size:15px}
 .link{color:var(--acc2);min-height:36px;padding:0 10px;font-size:15px}
@@ -193,6 +202,10 @@ th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mut)}
             <hr>
             <button role="menuitem" id="repBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>Possíveis repetições<span class="badge hidden" id="repN"></span></button>
             <button role="menuitem" id="imp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Importar planilha</button>
+            <div class="so-log hidden" id="depAcoes"><hr>
+            <button role="menuitem" id="depEdit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Editar depósito</button>
+            <button role="menuitem" id="depDel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Excluir depósito</button>
+            </div>
           </div>
         </div>
       </div>
@@ -289,6 +302,28 @@ th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mut)}
   </div>
 </div>
 
+<!-- Depósito: incluir / editar -->
+<div class="ov hidden" id="ovDep" role="dialog" aria-modal="true" aria-labelledby="tDep">
+  <div class="dlg">
+    <h2 id="tDep">Novo depósito</h2>
+    <form id="fDep" autocomplete="off" novalidate>
+      <div><label for="depNomeIn">Nome do depósito</label><input id="depNomeIn" maxlength="40" placeholder="Ex.: Lubrificantes"></div>
+      <div><label>Ícone</label><div class="icos" id="icos" role="radiogroup" aria-label="Ícone do depósito"></div></div>
+      <div class="note" id="noteDep" style="margin:0"></div>
+      <div class="btns"><button type="button" class="sec" data-close>Cancelar</button><button class="pri" id="salvarDep">Salvar</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Depósito: excluir -->
+<div class="ov hidden" id="ovDepDel" role="dialog" aria-modal="true" aria-labelledby="tDepDel">
+  <div class="dlg">
+    <h2 id="tDepDel">Excluir depósito?</h2>
+    <p class="sub" id="depDelTxt"></p>
+    <div class="btns" style="margin-top:16px"><button class="sec" data-close>Cancelar</button><button class="pri" id="confDepDel">Excluir</button></div>
+  </div>
+</div>
+
 <!-- Confirmar exclusão -->
 <div class="ov hidden" id="ovDel" role="dialog" aria-modal="true" aria-labelledby="tDel">
   <div class="dlg">
@@ -320,7 +355,14 @@ const cmp=(a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true,sensiti
 const note=(t,err)=>{$('note').textContent=t||'';$('note').className='note'+(err?' err':'')};
 const erroFb=e=>e&&e.code==='permission-denied'?'Sem permissão para alterar. Saia e entre de novo; se continuar, confira as regras do Firestore.':'Não foi possível salvar. Verifique a internet e tente de novo.';
 
-const deps=DEPOSITOS;
+// Cor principal (azul Santher), também usada no PDF e no cartaz do QR code
+const AZUL=(()=>{const h=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim().replace('#','');
+  return h.length===6?[0,2,4].map(k=>parseInt(h.slice(k,k+2),16)):[11,92,173]})();
+
+// Depósitos: ficam no banco (coleção "depositos"). Enquanto ninguém criar um depósito novo,
+// o sistema usa a lista padrão do config.js.
+const PADRAO=DEPOSITOS.map((d,k)=>({id:d.id,nome:d.nome,icone:d.icone||d.id,ordem:k}));
+let deps=PADRAO.slice(),depsNoBanco=false,depsCarregados=false;
 const depNome=id=>deps.find(d=>d.id===id)?.nome||'';
 const chave=i=>norm(i.nome).replace(/[^a-z0-9]/g,''); // ignora espaços, hífens e pontos
 const mesmoLocal=(a,b)=>a.dep===b.dep&&norm(a.bloco)===norm(b.bloco)&&norm(a.prateleira)===norm(b.prateleira);
@@ -330,13 +372,27 @@ let filtro='todos',logado=null,pendente=null,editId=null,delId=null;
 
 // ---------- LISTA ----------
 const ICO={"mec": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/>", "mot": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/>", "ele": "<path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/>", "cor": "<circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"12\" r=\"4\"/><path d=\"M6 9l12-1M6 15l12 1\"/>", "todos": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"4\" rx=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"4\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"18\" height=\"4\" rx=\"1\"/>"};
+Object.assign(ICO,{
+  add:'<path d="M12 5v14M5 12h14"/>',
+  caixa:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+  gota:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  hidr:'<path d="M3 8h10a4 4 0 0 1 4 4v2"/><path d="M3 12h9a1 1 0 0 1 1 1v1"/><path d="M15 18v1M17 21v.5M19 18v1"/>',
+  epi:'<path d="M4 16a8 8 0 0 1 16 0"/><path d="M2 16h20v3H2zM12 8V5M9 9V6.5M15 9V6.5"/>',
+  pneu:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
+  ferr:'<path d="M3 21l7-7M8 6l2-2 4 4-2 2zM14 10l6 6-3 3-6-6"/>',
+  tinta:'<path d="M4 4h12v5H4z"/><path d="M16 6h3v5h-8v3"/><path d="M10 14h2v7h-2z"/>',
+  quim:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/>'
+});
+const ICONES=['mec','mot','ele','cor','caixa','gota','hidr','epi','pneu','ferr','tinta','quim'];
+const depIco=d=>d&&ICO[d.icone]?d.icone:d&&ICO[d.id]?d.id:'caixa';
 const ico=id=>`<div class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[id]||''}</svg></div>`;
 const curto=n=>n.replace(/^Depósito\s+/,'');
 const CHEV='<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function home(){
   $('noteHome').textContent=erroCarga||(carregado?'':'Carregando itens…');$('noteHome').className='note'+(erroCarga?' err':'');
   const n=id=>itens.filter(i=>id==='todos'||i.dep===id).length,qt=k=>`${k} ${k===1?'item':'itens'}`;
-  $('deps').innerHTML=deps.map(d=>`<button class="dep" data-id="${d.id}">${ico(d.id)}<div class="tx"><b>${esc(curto(d.nome))}</b><span>${qt(n(d.id))}</span></div>${CHEV}</button>`).join('')
+  $('deps').innerHTML=deps.map(d=>`<button class="dep" data-id="${d.id}">${ico(depIco(d))}<div class="tx"><b>${esc(curto(d.nome))}</b><span>${qt(n(d.id))}</span></div>${CHEV}</button>`).join('')
+    +(logado?`<button class="dep add" id="addDep">${ico('add')}<div class="tx" style="flex:none"><b style="font-size:20px">Adicionar depósito</b></div></button>`:'')
     +`<button class="dep all" data-id="todos">${ico('todos')}<div class="tx"><b>Todos os itens</b><span>${qt(n('todos'))} em ${deps.length} depósitos</span></div>${CHEV}</button>`;
   // Busca direto na página inicial, sem trocar de tela
   const q=$('qHome').value.trim();
@@ -366,7 +422,7 @@ function mostrarLista(id,busca){
   $('sLista').textContent=id==='todos'?'Itens de todos os depósitos.':'Busque pelo nome e veja o bloco e a prateleira.';
   $('q').value=busca||'';note('');render();window.scrollTo(0,0);setTimeout(()=>$('q').focus(),30);
 }
-$('deps').addEventListener('click',e=>{const b=e.target.closest('.dep');if(b)irLista(b.dataset.id)});
+$('deps').addEventListener('click',e=>{const b=e.target.closest('.dep');if(!b)return;if(b.id==='addDep')return exigirLogin(()=>formDep(null),'Para adicionar um depósito, entre com usuário e senha.');irLista(b.dataset.id)});
 $('voltar').addEventListener('click',irHome);
 $('qHome').addEventListener('input',home);
 $('brand').addEventListener('click',e=>{e.preventDefault();irHome()});
@@ -413,7 +469,8 @@ function ligarMenu(btn,menu){
     if(abre){const m=$(menu);m.classList.remove('esq','hidden');$(btn).setAttribute('aria-expanded','true');if(m.getBoundingClientRect().left<8)m.classList.add('esq')}});
   $(menu).addEventListener('click',e=>{if(e.target.closest('button'))fecharMenus()});
 }
-ligarMenu('mais','maisMenu');ligarMenu('userBtn','userMenu');
+ligarMenu('mais','maisMenu');
+$('mais').addEventListener('click',()=>$('depAcoes').classList.toggle('hidden',!logado||filtro==='todos'),true);ligarMenu('userBtn','userMenu');
 document.addEventListener('click',e=>{if(!e.target.closest('.mwrap'))fecharMenus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharMenus()});
 
@@ -552,10 +609,11 @@ $('fSenha').addEventListener('submit',async e=>{
 });
 
 // ---------- INCLUIR / EDITAR / EXCLUIR ----------
-$('dep').innerHTML=deps.map(d=>`<option value="${d.id}">${esc(d.nome)}</option>`).join('');
+function montarSelectDep(){const v=$('dep').value;$('dep').innerHTML=deps.map(d=>`<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('');if(deps.some(d=>d.id===v))$('dep').value=v}
+montarSelectDep();
 function formItem(item){
   editId=item?item.id:null;$('tItem').textContent=item?'Editar item':'Novo item';
-  $('nome').value=item?.nome||'';$('dep').value=item?.dep||(filtro!=='todos'?filtro:'mec');
+  $('nome').value=item?.nome||'';$('dep').value=item?.dep||(filtro!=='todos'?filtro:deps[0]?.id||'');
   $('bloco').value=item?.bloco||'';$('prat').value=item?.prateleira||'';checarDup();abrir('ovItem','nome');
 }
 function checarDup(){
@@ -639,6 +697,56 @@ $('fItem').addEventListener('submit',async e=>{
 $('confDel').addEventListener('click',async()=>{
   const it=itens.find(i=>i.id===delId);delId=null;fechar('ovDel');if(!it)return;
   try{await deleteDoc(doc(db,'itens',it.id));note(`“${it.nome}” excluído.`)}catch(err){note(erroFb(err),true)}
+});
+
+// ---------- DEPÓSITOS: incluir, editar, excluir ----------
+let editDepId=null;
+const nd=(t,err)=>{$('noteDep').textContent=t||'';$('noteDep').className='note'+(err?' err':'')};
+$('icos').innerHTML=ICONES.map(k=>`<label><input type="radio" name="icone" value="${k}"><span>${ico(k).replace('class="ico"','style="display:grid"')}</span></label>`).join('');
+function formDep(d){
+  editDepId=d?d.id:null;nd('');
+  $('tDep').textContent=d?'Editar depósito':'Novo depósito';
+  $('depNomeIn').value=d?curto(d.nome):'';
+  const ic=d?depIco(d):'caixa';document.querySelectorAll('#icos input').forEach(r=>r.checked=r.value===ic);
+  abrir('ovDep','depNomeIn');
+}
+// Na primeira alteração, grava também os depósitos padrão no banco (com os mesmos ids,
+// para os itens já cadastrados continuarem no lugar certo).
+function semear(b,exceto){if(!depsNoBanco)PADRAO.forEach(d=>{if(d.id!==exceto)b.set(doc(db,'depositos',d.id),{nome:d.nome,icone:d.icone,ordem:d.ordem})})}
+$('fDep').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=$('salvarDep');if(btn.disabled)return;
+  let nome=$('depNomeIn').value.trim().replace(/\s+/g,' ');
+  if(!nome)return nd('Digite o nome do depósito.',true);
+  if(!/^dep[oó]sito\b/i.test(nome))nome='Depósito '+nome;else nome='Depósito'+nome.slice(8);
+  const icone=document.querySelector('#icos input:checked')?.value||'caixa';
+  if(deps.some(d=>d.id!==editDepId&&norm(d.nome)===norm(nome)))return nd('Já existe um depósito com esse nome.',true);
+  btn.disabled=true;nd('Salvando…');
+  try{
+    const b=writeBatch(db);semear(b,editDepId);
+    if(editDepId){const ant=deps.find(d=>d.id===editDepId);b.set(doc(db,'depositos',editDepId),{nome,icone,ordem:ant?ant.ordem:deps.length})}
+    else b.set(doc(collection(db,'depositos')),{nome,icone,ordem:Math.max(-1,...deps.map(d=>d.ordem??0))+1,criado:Date.now(),por:logado});
+    await b.commit();
+    fechar('ovDep');note(editDepId?`“${nome}” atualizado.`:`“${nome}” criado.`);
+    if(editDepId&&filtro===editDepId)$('tLista').textContent=nome;
+  }catch(err){nd(erroFb(err),true)}
+  btn.disabled=false;
+});
+$('depEdit').addEventListener('click',()=>{const d=deps.find(x=>x.id===filtro);if(d)exigirLogin(()=>formDep(d),'Para editar o depósito, entre com usuário e senha.')});
+$('depDel').addEventListener('click',()=>{
+  const d=deps.find(x=>x.id===filtro);if(!d)return;
+  exigirLogin(()=>{
+    const n=itens.filter(i=>i.dep===d.id).length;
+    if(n)return note(`Não dá para excluir o ${d.nome}: ele ainda tem ${n} ${n===1?'item':'itens'}. Mova ou exclua os itens antes.`,true);
+    if(deps.length<=1)return note('É preciso ter pelo menos um depósito.',true);
+    $('depDelTxt').textContent=`“${d.nome}” será removido. Ele está vazio.`;abrir('ovDepDel','confDepDel');
+  },'Para excluir o depósito, entre com usuário e senha.');
+});
+$('confDepDel').addEventListener('click',async()=>{
+  const d=deps.find(x=>x.id===filtro);fechar('ovDepDel');if(!d)return;
+  if(itens.some(i=>i.dep===d.id))return note('O depósito recebeu itens e não pode ser excluído.',true);
+  try{const b=writeBatch(db);semear(b,d.id);if(depsNoBanco)b.delete(doc(db,'depositos',d.id));await b.commit();irHome();note(`“${d.nome}” excluído.`)}
+  catch(err){note(erroFb(err),true)}
 });
 
 // ---------- IMPORTAR PLANILHA ----------
@@ -742,11 +850,11 @@ $('pdf').addEventListener('click',async()=>{
   p.setFont('helvetica','bold');p.setFontSize(18);p.text(titulo,14,18);
   p.setFont('helvetica','normal');p.setFontSize(10);p.setTextColor(100);
   p.text(`Gerado em ${new Date().toLocaleDateString('pt-BR')}  ·  ${l.length} itens`,14,25);
-  p.setDrawColor(226,83,31);p.setLineWidth(.8);p.line(14,28,196,28);
+  p.setDrawColor(...AZUL);p.setLineWidth(.8);p.line(14,28,196,28);
   const est={theme:'grid',styles:{font:'helvetica',fontSize:10.5,cellPadding:2.6,lineColor:[210,214,208],lineWidth:.2,textColor:[20,25,22]},headStyles:{fillColor:[21,25,22],textColor:255},alternateRowStyles:{fillColor:[245,246,243]},columnStyles:{1:{cellWidth:26,halign:'center'},2:{cellWidth:30,halign:'center'}},margin:{left:14,right:14}};
   const g={};l.forEach(i=>(g[i.dep]=g[i.dep]||[]).push(i));let y=36;
   Object.keys(g).forEach(d=>{if(y>265){p.addPage();y=18}
-    p.setFont('helvetica','bold');p.setFontSize(12.5);p.setTextColor(226,83,31);p.text(depNome(d),14,y);
+    p.setFont('helvetica','bold');p.setFontSize(12.5);p.setTextColor(...AZUL);p.text(depNome(d),14,y);
     p.autoTable({...est,startY:y+2.5,head:[['Item','Bloco','Prateleira']],body:g[d].map(i=>[i.nome,i.bloco,i.prateleira])});y=p.lastAutoTable.finalY+10});
   const n=p.getNumberOfPages();for(let k=1;k<=n;k++){p.setPage(k);p.setFont('helvetica','normal');p.setFontSize(9);p.setTextColor(130);p.text(`Página ${k} de ${n}`,196,290,{align:'right'})}
   p.save(titulo.replace(/\s+/g,'-')+'.pdf');note('PDF gerado.');
@@ -785,7 +893,7 @@ $('qrPdf').addEventListener('click',()=>{
   const {jsPDF}=window.jspdf,p=new jsPDF({unit:'mm',format:'a4'}),t=filtro==='todos'?'Localizador de Itens':depNome(filtro);
   p.setFillColor(21,25,22);p.rect(0,0,210,52,'F');p.setTextColor(255);p.setFont('helvetica','bold');p.setFontSize(30);p.text(t,105,26,{align:'center',maxWidth:190});
   p.setFont('helvetica','normal');p.setFontSize(14);p.text('Onde está o item?',105,40,{align:'center'});
-  p.addImage($('qrCv').toDataURL('image/png'),'PNG',40,70,130,130);p.setDrawColor(226,83,31);p.setLineWidth(2);p.line(40,210,170,210);
+  p.addImage($('qrCv').toDataURL('image/png'),'PNG',40,70,130,130);p.setDrawColor(...AZUL);p.setLineWidth(2);p.line(40,210,170,210);
   p.setTextColor(20);p.setFont('helvetica','bold');p.setFontSize(20);p.text('Aponte a câmera do celular',105,222,{align:'center'});
   p.setFont('helvetica','normal');p.setFontSize(14);p.setTextColor(80);p.text('Digite o nome do item e veja o bloco e a prateleira.',105,232,{align:'center'});
   p.setFontSize(10);p.text(linkQR(),105,280,{align:'center',maxWidth:180});
@@ -793,6 +901,20 @@ $('qrPdf').addEventListener('click',()=>{
 });
 
 // ---------- DADOS ----------
+let depPendente=null;
+function aplicarDeps(lista,doBanco){
+  deps=lista;depsNoBanco=doBanco;depsCarregados=true;montarSelectDep();
+  if(depPendente&&deps.some(d=>d.id===depPendente)){const id=depPendente;depPendente=null;irLista(id);return}
+  if(filtro!=='todos'&&!$('vLista').classList.contains('hidden')){
+    if(!deps.some(d=>d.id===filtro)){irHome();return}
+    $('tLista').textContent=depNome(filtro);
+  }
+  render();
+}
+onSnapshot(collection(db,'depositos'),snap=>{
+  if(snap.empty)return aplicarDeps(PADRAO.slice(),false);
+  aplicarDeps(snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ordem??0)-(b.ordem??0)||cmp(a.nome,b.nome)),true);
+},()=>aplicarDeps(PADRAO.slice(),false));
 onSnapshot(collection(db,'itens'),snap=>{
   itens=snap.docs.map(d=>({id:d.id,...d.data()}));carregado=true;erroCarga='';render();
 },err=>{
@@ -801,11 +923,11 @@ onSnapshot(collection(db,'itens'),snap=>{
   render();
 });
 
-// Abre direto no depósito quando vem do QR code (?dep=mec)
 // Abre direto no depósito quando vem do QR code (?dep=mec); o "voltar" leva para a página inicial.
 const depURL=new URLSearchParams(location.search).get('dep');
-if(depURL&&(depURL==='todos'||deps.some(d=>d.id===depURL))){history.replaceState(null,'',location.pathname);irLista(depURL)}
-else{history.replaceState(null,'',location.pathname);mostrarHome()}
+history.replaceState(null,'',location.pathname);
+if(depURL&&(depURL==='todos'||deps.some(d=>d.id===depURL)))irLista(depURL);
+else{if(depURL&&!depsCarregados)depPendente=depURL;mostrarHome()}
 </script>
 </body>
 </html>

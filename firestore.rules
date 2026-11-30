@@ -29,6 +29,12 @@ service cloud.firestore {
       allow write: if autorizado() && senhaCriada();
     }
 
+    // Depósitos: todo mundo vê; só os usuários autorizados, com senha criada, alteram.
+    match /depositos/{id} {
+      allow read: if true;
+      allow write: if autorizado() && senhaCriada();
+    }
+
     // Registro de quem já trocou a senha provisória.
     // Cada usuário só vê e cria o próprio registro; ninguém apaga pelo site.
     match /senhas/{u} {

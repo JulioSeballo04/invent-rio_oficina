@@ -2,7 +2,7 @@
 
 **Localizador de Itens** é um sistema web para encontrar rapidamente onde cada item está guardado na oficina: em qual depósito, bloco e prateleira.
 
-Os itens ficam organizados em quatro depósitos: Mecânica, Motores, Elétrica e Correias. Qualquer pessoa com o link pode buscar um item pelo nome e ver onde ele está. Quando o mesmo item está em mais de um lugar, o sistema mostra todos os locais.
+Os itens ficam organizados por depósito (Mecânica, Motores, Elétrica e Correias), e os usuários autorizados podem adicionar novos depósitos pelo próprio sistema. Qualquer pessoa com o link pode buscar um item pelo nome e ver onde ele está. Quando o mesmo item está em mais de um lugar, o sistema mostra todos os locais.
 
 Só os usuários autorizados podem incluir, editar, excluir ou importar itens de uma planilha. O sistema avisa quando um item já está cadastrado, para evitar duplicados, e mostra os itens que parecem repetidos.
 
