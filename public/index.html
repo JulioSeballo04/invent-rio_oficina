@@ -153,6 +153,53 @@ th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mut)}
  .top .usr .nm-u{display:none}
 }
 @media(prefers-reduced-motion:no-preference){.dlg{animation:up .18s ease-out}@keyframes up{from{transform:translateY(10px);opacity:0}}}
+
+/* ===================== ESTILO INDUSTRIAL =====================
+   Itens como etiquetas de porta-palete: faixa azul na lateral, nome em caixa alta,
+   código de endereço (MEC-A-3) e placa preta de Bloco/Prateleira com faixa zebrada. */
+:root{--plate:#151916;--hz:#f2c230;--steel:light-dark(#e1e5e0,#252b27)}
+button,input,select{border-radius:5px}
+.dlg{border-radius:8px}.menu{border-radius:6px}.empty{border-radius:4px}
+ul>li{border:1.5px solid var(--line);border-left:6px solid var(--acc);border-radius:4px;padding:10px 10px 10px 12px}
+ul>li:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line));border-left-color:var(--acc)}
+.nm{font:700 19px/1.15 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.4px}
+.cod{font:600 12px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mut);letter-spacing:.8px;margin-top:3px}
+.multi{display:inline-block;border:1.5px solid currentColor;border-radius:2px;padding:0 5px;margin-left:8px;font:700 10.5px/1.5 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.6px;vertical-align:3px}
+/* placa de endereço */
+.loc{gap:0;position:relative;padding-top:6px;border-radius:3px;color:#fff;
+  background:radial-gradient(circle at 5px calc(100% - 5px),#59615b 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 5px) calc(100% - 5px),#59615b 1.6px,transparent 2.2px),var(--plate);
+  box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.loc::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px 3px 0 0;background:repeating-linear-gradient(-45deg,var(--hz) 0 6px,var(--plate) 6px 12px)}
+.loc div{border:0!important;border-radius:0;min-width:56px;padding:2px 10px 5px;background:transparent!important;color:#fff!important}
+.loc div+div{border-left:1px solid rgba(255,255,255,.22)!important}
+.loc small{font:700 9.5px Barlow,sans-serif;letter-spacing:1.3px;opacity:.65}
+.loc strong{font:700 25px/1 "Barlow Condensed",sans-serif}
+/* cabeçalho do depósito no "Todos os itens" */
+.grp{display:flex;align-items:center;gap:10px;font:700 15px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:1.6px;color:var(--ink);margin:24px 0 10px}
+.grp::before{content:"";width:10px;height:10px;background:var(--acc);flex:none}
+.grp::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 13px)}
+/* resultado da busca */
+.hit{border:1.5px solid var(--line);border-left:6px solid var(--acc);border-radius:4px;padding:0 14px 2px}
+.hit .frase{margin:0 -14px 4px;padding:9px 14px;background:var(--steel);border-bottom:1.5px solid var(--line);font-size:15px}
+.hit .frase b{text-transform:uppercase;font-family:"Barlow Condensed",sans-serif;font-size:18px;letter-spacing:.4px}
+.hit ul>li{border:0;border-top:1.5px dashed var(--line);border-radius:0;padding:10px 0}
+.hit ul>li:first-child{border-top:0}
+.hit .nm{font-size:16px!important}
+/* cartões dos depósitos */
+.dep{border-radius:4px;border-left:6px solid var(--ink)}
+.dep:hover{border-left-color:var(--acc)}
+.dep .ico{border-radius:3px}
+.dep b{text-transform:uppercase;letter-spacing:.6px;font-size:22px}
+.dep span{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.8px;text-transform:uppercase}
+.dep.all{border-left-color:var(--acc)}
+.dep.add{border-left-width:2px}
+.dep.add b{font-size:19px!important}
+.searchbox input{border-radius:5px}
+@media(max-width:600px){
+ .loc div{min-width:44px;padding:2px 7px 5px}
+ .loc strong{font-size:22px}
+ .nm{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -437,6 +484,8 @@ const I_EDIT='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke
 const I_DEL='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 const botoes=i=>logado?`<div class="ic"><button data-a="edit" title="Editar" aria-label="Editar ${esc(i.nome)}">${I_EDIT}</button><button data-a="del" title="Excluir" aria-label="Excluir ${esc(i.nome)}">${I_DEL}</button></div>`:'';
 const nb=()=>logado?'':' class="nb"';
+const sigla=id=>{const d=deps.find(x=>x.id===id);if(/^[a-z]{3}$/.test(id))return id.toUpperCase();return norm(curto(d?d.nome:id)).replace(/[^a-z0-9]/g,'').slice(0,3).toUpperCase()||'DEP'};
+const codigo=i=>`${sigla(i.dep)}-${String(i.bloco).toUpperCase()}-${String(i.prateleira).toUpperCase()}`;
 const tags=i=>`<div class="loc"><div><small>BLOCO</small><strong>${esc(i.bloco)}</strong></div><div><small>PRAT.</small><strong>${esc(i.prateleira)}</strong></div></div>`;
 function htmlBusca(l){
   if(!l.length)return {count:'',html:`<div class="empty">${erroCarga?esc(erroCarga):!carregado?'Carregando itens…':'Nenhum item encontrado. Tente outra palavra.'}</div>`};
@@ -446,7 +495,7 @@ function htmlBusca(l){
     html:[...g.values()].map(locs=>{
       const nome=esc(locs[0].nome),varios=locs.length>1;
       const frase=varios?`O item <b>${nome}</b> pode estar nas prateleiras:`:`O item <b>${nome}</b> está na prateleira:`;
-      return `<div class="hit"><p class="frase">${frase}</p><ul>${locs.map(i=>`<li${nb()} data-id="${esc(i.id)}"><div><div class="nm" style="font-size:15px">${esc(depNome(i.dep))}</div><div class="dp">Bloco ${esc(i.bloco)} · Prateleira ${esc(i.prateleira)}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul></div>`;
+      return `<div class="hit"><p class="frase">${frase}</p><ul>${locs.map(i=>`<li${nb()} data-id="${esc(i.id)}"><div><div class="nm">${esc(depNome(i.dep))}</div><div class="cod">${esc(codigo(i))}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul></div>`;
     }).join('')};
 }
 function render(){
@@ -458,7 +507,7 @@ function render(){
   const qtd={};itens.forEach(i=>{const k=chave(i);qtd[k]=(qtd[k]||0)+1});
   $('count').textContent=`${l.length} ${l.length===1?'item':'itens'}`;
   const g={};l.forEach(i=>(g[i.dep]=g[i.dep]||[]).push(i));
-  $('lista').innerHTML=Object.keys(g).map(d=>`${filtro==='todos'?`<div class="grp">${esc(depNome(d))}</div>`:''}<ul>${g[d].map(i=>`<li${nb()} data-id="${esc(i.id)}"><div><div class="nm">${esc(i.nome)}${qtd[chave(i)]>1?`<span class="multi">em ${qtd[chave(i)]} locais</span>`:''}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul>`).join('');
+  $('lista').innerHTML=Object.keys(g).map(d=>`${filtro==='todos'?`<div class="grp">${esc(depNome(d))}</div>`:''}<ul>${g[d].map(i=>`<li${nb()} data-id="${esc(i.id)}"><div><div class="nm">${esc(i.nome)}${qtd[chave(i)]>1?`<span class="multi">em ${qtd[chave(i)]} locais</span>`:''}</div><div class="cod">${esc(codigo(i))}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul>`).join('');
 }
 $('q').addEventListener('input',render);
 
