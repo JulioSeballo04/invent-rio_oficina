@@ -12,10 +12,28 @@ service cloud.firestore {
       ];
     }
 
-    // Todo mundo pode CONSULTAR os itens; só os usuários autorizados alteram.
+    // Nome do usuário conectado (ex.: julio.seballo)
+    function usuario() {
+      return request.auth.token.email.split('@')[0];
+    }
+
+    // Só altera a lista quem já trocou a senha provisória
+    function senhaCriada() {
+      return exists(/databases/$(database)/documents/senhas/$(usuario()));
+    }
+
+    // Todo mundo pode CONSULTAR os itens; só os usuários autorizados,
+    // depois de criar a própria senha, podem alterar.
     match /itens/{id} {
       allow read: if true;
-      allow write: if autorizado();
+      allow write: if autorizado() && senhaCriada();
+    }
+
+    // Registro de quem já trocou a senha provisória.
+    // Cada usuário só vê e cria o próprio registro; ninguém apaga pelo site.
+    match /senhas/{u} {
+      allow read, create: if autorizado() && usuario() == u;
+      allow update, delete: if false;
     }
   }
 }

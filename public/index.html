@@ -163,9 +163,10 @@ th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mut)}
     <h2 id="tSenha">Trocar minha senha</h2>
     <div class="sub">Usuário: <b id="senhaUser"></b></div>
     <form id="fSenha" novalidate>
+      <div class="first hidden" id="senhaFirst" style="margin:0"><b>Primeiro acesso</b>Você entrou com uma senha provisória. Crie a sua senha para poder alterar a lista.</div>
       <input type="text" id="senhaUserHid" autocomplete="username" hidden>
-      <div><label for="atual">Senha atual</label><input id="atual" type="password" autocomplete="current-password"></div>
-      <div><label for="nova">Nova senha (mínimo 6 caracteres)</label><input id="nova" type="password" autocomplete="new-password"></div>
+      <div id="atualBox"><label for="atual">Senha atual</label><input id="atual" type="password" autocomplete="current-password"></div>
+      <div><label for="nova">Nova senha</label><div class="hint" style="margin-bottom:6px">Mínimo 6 caracteres, com pelo menos 1 letra maiúscula, 1 número e 1 caractere especial (ex.: ! @ # $ %).</div><input id="nova" type="password" autocomplete="new-password"></div>
       <div><label for="nova2">Confirme a nova senha</label><input id="nova2" type="password" autocomplete="new-password"></div>
       <div class="note" id="noteSenha" style="margin:0"></div>
       <div class="btns"><button type="button" class="sec" data-close>Cancelar</button><button class="pri" id="btnSenha">Trocar senha</button></div>
@@ -243,7 +244,7 @@ th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mut)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig, USUARIOS, DOMINIO, DEPOSITOS } from "./config.js";
 
 const app=initializeApp(firebaseConfig);
@@ -338,27 +339,47 @@ let ultimoFoco=null;
 function abrir(id,foco){ultimoFoco=document.activeElement;$(id).classList.remove('hidden');setTimeout(()=>$(foco)?.focus(),30)}
 function fechar(id){$(id).classList.add('hidden');ultimoFoco?.focus?.()}
 document.querySelectorAll('.ov').forEach(ov=>{
-  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]')){if(ov.id==='ovLogin')pendente=null;fechar(ov.id)}});
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]')){if(ov.id==='ovLogin')pendente=null;if(ov.id==='ovSenha'&&forcado)return cancelarObrigatoria();fechar(ov.id)}});
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=[...document.querySelectorAll('.ov')].find(x=>!x.classList.contains('hidden'));if(o){if(o.id==='ovLogin')pendente=null;fechar(o.id)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=[...document.querySelectorAll('.ov')].find(x=>!x.classList.contains('hidden'));if(o){if(o.id==='ovLogin')pendente=null;if(o.id==='ovSenha'&&forcado)return cancelarObrigatoria();fechar(o.id)}});
 
 // ---------- LOGIN: só os usuários criados no console do Firebase ----------
 const emailDe=u=>u+'@'+DOMINIO;
 const nl=(t,err)=>{$('noteLogin').textContent=t||'';$('noteLogin').className='note'+(err?' err':'')};
+// senhaOk: null = verificando, true = já criou a própria senha, false = ainda está com a provisória, 'erro' = não deu para verificar
+let senhaOk=null,forcado=false,senhaLogin='';
 function exigirLogin(acao,motivo){
-  if(logado)return acao();
+  if(logado){
+    if(senhaOk===true)return acao();
+    if(senhaOk===false)return trocaObrigatoria(acao);
+    if(senhaOk==='erro')return note('Não foi possível verificar sua senha. Confira as regras do Firestore e recarregue a página.',true);
+    return note('Verificando seu acesso… tente de novo em instantes.');
+  }
   pendente=acao;$('motivo').textContent=motivo;$('fLogin').reset();nl('');abrir('ovLogin','usr');
+}
+async function verificarSenha(u){
+  senhaOk=null;
+  try{const d=await getDoc(doc(db,'senhas',u));if(logado===u)senhaOk=d.exists()}
+  catch{if(logado===u)senhaOk='erro'}
 }
 onAuthStateChanged(auth,user=>{
   const u=user&&user.email?user.email.split('@')[0]:null;
   logado=u&&USUARIOS.includes(u)?u:null;
   $('sessUser').textContent=logado||'';$('sess').classList.toggle('hidden',!logado);
+  if(logado)verificarSenha(logado);else{senhaOk=null;senhaLogin=''}
   render();
 });
 function aposEntrar(){
   $('ovLogin').classList.add('hidden');
   const a=pendente;pendente=null;let n=0;
-  const espera=()=>{if(logado){if(a)a()}else if(++n<50)setTimeout(espera,100)};espera();
+  const espera=()=>{
+    if(logado&&senhaOk!==null){
+      if(senhaOk===true){if(a)a()}
+      else if(senhaOk===false)trocaObrigatoria(a);
+      else note('Não foi possível verificar sua senha. Confira as regras do Firestore e recarregue a página.',true);
+    } else if(++n<80)setTimeout(espera,100);
+    else note('Não foi possível verificar sua senha. Verifique a internet e tente de novo.',true);
+  };espera();
 }
 const msgAuth=e=>{const c=e&&e.code||'';
   if(c==='auth/unauthorized-domain')return 'Este endereço não está autorizado.';
@@ -366,7 +387,7 @@ const msgAuth=e=>{const c=e&&e.code||'';
   if(c==='auth/user-disabled')return 'Este usuário está desativado.';
   if(c==='auth/too-many-requests')return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
   if(c==='auth/network-request-failed')return 'Sem conexão com a internet.';
-  if(c==='auth/weak-password')return 'Senha fraca. Use pelo menos 6 caracteres.';
+  if(c==='auth/weak-password'||c==='auth/password-does-not-meet-requirements')return 'Senha fraca. Use pelo menos 6 caracteres, com 1 letra maiúscula, 1 número e 1 caractere especial.';
   if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/invalid-login-credentials'||c==='auth/user-not-found')return 'Usuário ou senha incorretos.';
   if(c==='auth/requires-recent-login')return 'Por segurança, saia e entre de novo antes de trocar a senha.';
   return 'Não foi possível entrar. Tente de novo.'+(c?' ('+c+')':'');};
@@ -378,7 +399,7 @@ $('fLogin').addEventListener('submit',async e=>{
   if(!USUARIOS.includes(u))return nl('Usuário não autorizado. Confira se digitou certo (ex.: nome.sobrenome).',true);
   if(!p)return nl('Digite a senha.',true);
   btn.disabled=true;nl('Entrando…');
-  try{await signInWithEmailAndPassword(auth,emailDe(u),p);nl('');aposEntrar()}
+  try{await signInWithEmailAndPassword(auth,emailDe(u),p);senhaLogin=p;nl('');aposEntrar()}
   catch(err){nl(msgAuth(err),true);$('pwd').value='';$('pwd').focus()}
   btn.disabled=false;
 });
@@ -386,28 +407,62 @@ $('sair').addEventListener('click',async()=>{await signOut(auth);note('Você sai
 
 // Trocar a própria senha (para trocar a senha provisória)
 const ns=(t,err)=>{$('noteSenha').textContent=t||'';$('noteSenha').className='note'+(err?' err':'')};
+// Regra da senha: mínimo 6 caracteres, 1 letra maiúscula, 1 número e 1 caractere especial
+function validarSenha(p){
+  const falta=[];
+  if(p.length<6)falta.push('pelo menos 6 caracteres');
+  if(!/[A-ZÀ-Ý]/.test(p))falta.push('1 letra maiúscula');
+  if(!/[0-9]/.test(p))falta.push('1 número');
+  if(!/[^A-Za-zÀ-ÿ0-9\s]/.test(p))falta.push('1 caractere especial');
+  if(/\s/.test(p))return 'A senha não pode ter espaços.';
+  return falta.length?'A senha precisa ter '+falta.join(', ').replace(/, ([^,]*)$/,' e $1')+'.':'';
+}
+function abrirSenha(obrig){
+  forcado=obrig;$('fSenha').reset();ns('');
+  $('tSenha').textContent=obrig?'Crie sua senha':'Trocar minha senha';
+  $('senhaFirst').classList.toggle('hidden',!obrig);
+  $('atualBox').classList.toggle('hidden',obrig);
+  $('btnSenha').textContent=obrig?'Criar senha':'Trocar senha';
+  $('senhaUser').textContent=logado;$('senhaUserHid').value=emailDe(logado);
+  abrir('ovSenha',obrig?'nova':'atual');
+}
+function trocaObrigatoria(acao){pendente=acao||null;abrirSenha(true)}
+async function cancelarObrigatoria(){
+  forcado=false;pendente=null;$('ovSenha').classList.add('hidden');
+  await signOut(auth);note('Você precisa criar sua senha para alterar a lista. Entre de novo quando quiser.');
+}
 $('trocarSenha').addEventListener('click',()=>{
-  if(!logado)return;$('fSenha').reset();ns('');$('senhaUser').textContent=logado;$('senhaUserHid').value=emailDe(logado);abrir('ovSenha','atual');
+  if(!logado)return;
+  if(senhaOk===false)return trocaObrigatoria(null);
+  abrirSenha(false);
 });
 $('fSenha').addEventListener('submit',async e=>{
   e.preventDefault();
   const btn=$('btnSenha');if(btn.disabled)return;
-  const atual=$('atual').value,p=$('nova').value,p2=$('nova2').value;
-  if(!atual)return ns('Digite a senha atual.',true);
-  if(p.length<6)return ns('A nova senha precisa ter pelo menos 6 caracteres.',true);
+  const atual=forcado?'':$('atual').value,p=$('nova').value,p2=$('nova2').value;
+  if(!forcado&&!atual)return ns('Digite a senha atual.',true);
+  const fraca=validarSenha(p);if(fraca)return ns(fraca,true);
   if(p!==p2)return ns('As senhas novas não conferem. Digite de novo.',true);
-  if(p===atual)return ns('A nova senha precisa ser diferente da atual.',true);
-  const user=auth.currentUser;if(!user)return ns('Você saiu. Entre de novo.',true);
-  btn.disabled=true;ns('Trocando…');
+  if(p===(forcado?senhaLogin:atual))return ns(forcado?'A nova senha precisa ser diferente da provisória.':'A nova senha precisa ser diferente da atual.',true);
+  const user=auth.currentUser,u=logado;if(!user||!u)return ns('Você saiu. Entre de novo.',true);
+  btn.disabled=true;ns(forcado?'Criando…':'Trocando…');
   try{
-    await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,atual));
+    if(!forcado)await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,atual));
     await updatePassword(user,p);
-    ns('');fechar('ovSenha');note('Senha trocada. Use a nova senha da próxima vez.');
   }catch(err){
-    const c=err&&err.code||'';
-    ns(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/invalid-login-credentials'?'Senha atual incorreta.':msgAuth(err),true);
+    const c=err&&err.code||'';btn.disabled=false;
+    if(c==='auth/requires-recent-login'&&forcado){await cancelarObrigatoria();return note('Por segurança, entre de novo com a senha provisória para criar a sua senha.',true)}
+    return ns(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/invalid-login-credentials'?'Senha atual incorreta.':msgAuth(err),true);
   }
-  btn.disabled=false;
+  senhaLogin='';
+  if(forcado){
+    try{await setDoc(doc(db,'senhas',u),{trocada:true,em:Date.now()})}
+    catch{btn.disabled=false;return ns('A senha foi criada, mas não foi possível registrar. Toque em Criar senha de novo.',true)}
+  }
+  senhaOk=true;btn.disabled=false;
+  const eraObrig=forcado;forcado=false;fechar('ovSenha');
+  note(eraObrig?'Senha criada. Use a nova senha da próxima vez.':'Senha trocada. Use a nova senha da próxima vez.');
+  const a=pendente;pendente=null;if(a)a();
 });
 
 // ---------- INCLUIR / EDITAR / EXCLUIR ----------
