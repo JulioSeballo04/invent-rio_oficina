@@ -6,12 +6,12 @@
 //    (Console do Firebase > engrenagem > Configurações do projeto >
 //     Seus apps > App da Web > "Configuração do SDK" > Config)
 export const firebaseConfig = {
-  apiKey: "COLE_AQUI",
-  authDomain: "SEU-PROJETO.firebaseapp.com",
-  projectId: "SEU-PROJETO",
-  storageBucket: "SEU-PROJETO.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:0000000000000000"
+  apiKey: "AIzaSyA7Nq4JSvk2lcOS1JhCAKccAeTbhuvO_F0",
+  authDomain: "depositos-oficina.firebaseapp.com",
+  projectId: "depositos-oficina",
+  storageBucket: "depositos-oficina.firebasestorage.app",
+  messagingSenderId: "428852070555",
+  appId: "1:428852070555:web:631bd52158302cb7bd1e3e"
 };
 
 // 2) Usuários que podem incluir, editar, excluir e importar.
