@@ -34,25 +34,57 @@ input,select{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
 .hidden{display:none!important}
-.sessbar{display:flex;justify-content:flex-end;min-height:0;margin-bottom:6px}
-.deps{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:18px}
-.dep{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:18px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;min-height:140px;white-space:normal;overflow:hidden}
+/* topo */
+.top{position:sticky;top:0;z-index:5;background:#151916;color:#fff;border-bottom:3px solid var(--acc)}
+.top .in{max-width:960px;margin:0 auto;padding:0 max(4vw,16px);height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-width:0}
+.brand .mk{width:34px;height:34px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
+.brand b{display:block;font:700 21px/1 "Barlow Condensed",sans-serif;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;font:600 11px/1.2 Barlow,sans-serif;letter-spacing:1.2px;text-transform:uppercase;opacity:.7;white-space:nowrap}
+.top button{color:#fff;min-height:40px}
+.top .entrar{border:1.5px solid rgba(255,255,255,.35);padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+.top .entrar:hover{border-color:var(--acc)}
+.top .usr{display:flex;align-items:center;gap:8px;padding:0 8px 0 4px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 14px Barlow,sans-serif;text-transform:uppercase;flex:none}
+/* menus */
+.mwrap{position:relative}
+.menu{position:absolute;right:0;left:auto;top:calc(100% + 6px);min-width:230px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.35);padding:6px;z-index:8}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;justify-content:flex-start;text-align:left;font-weight:500;padding:0 12px;min-height:44px;color:var(--ink);border-radius:8px}
+.menu button:hover{background:var(--bg)}
+.menu button svg{flex:none;color:var(--mut)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+.menu .lbl{font-size:12px;color:var(--mut);padding:6px 12px 2px}
+.menu.esq{left:0;right:auto}
+.badge{margin-left:auto;font-size:12px;font-weight:700;background:var(--acc);color:#fff;border-radius:20px;padding:1px 8px}
+.dot{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--acc);border:2px solid var(--card)}
+/* página inicial */
+.hero{margin:6px 0 18px}
+.searchbox{position:relative}
+.searchbox svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+.searchbox input{font-size:18px;min-height:56px;border-width:2px;padding:12px 16px 12px 48px;background:var(--card)}
+.searchbox input:focus{border-color:var(--acc)}
+.sec-t{font:700 13px Barlow,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin:22px 0 10px}
+.deps{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:600px){.deps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dep{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;min-height:76px;white-space:normal;transition:border-color .15s,transform .15s}
 .dep:hover{border-color:var(--acc)}
-.dep .ico{width:44px;height:44px;border-radius:11px;background:var(--code);color:var(--codeink);display:grid;place-items:center}
-.dep b{display:block;font:700 24px/1.05 "Barlow Condensed",sans-serif}
+.dep:active{transform:scale(.98)}
+.dep .ico{width:46px;height:46px;border-radius:11px;background:var(--code);color:var(--codeink);display:grid;place-items:center;flex:none}
+.dep .tx{flex:1;min-width:0}
+.dep b{display:block;font:700 23px/1.05 "Barlow Condensed",sans-serif}
 .dep span{font-size:14px;color:var(--mut)}
-.dep.all{grid-column:1/-1;min-height:110px;background:var(--code);color:var(--codeink);border-color:var(--code)}
-.dep.all span{color:inherit;opacity:.75}.dep.all .ico{background:var(--acc);color:#fff}
-.back{color:var(--mut);padding:0 8px 0 0;margin-bottom:6px}.back:hover{color:var(--acc2)}
+.dep .chev{color:var(--mut);flex:none}
+.dep.all{grid-column:1/-1;background:var(--code);color:var(--codeink);border-color:var(--code)}
+.dep.all span,.dep.all .chev{color:inherit;opacity:.75}.dep.all .ico{background:var(--acc);color:#fff}
+/* lista */
+.back{color:var(--mut);padding:0 8px 0 0;min-height:36px}.back:hover{color:var(--acc2)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sess{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px}
-.sess b{color:var(--ink)}
-#q{font-size:19px;min-height:54px;border-width:2px;padding:12px 16px}
-#q:focus{border-color:var(--acc)}
-.count{font-size:14px;color:var(--mut);margin:6px 0 12px}
+.ibtn{min-width:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative}
+.count{font-size:14px;color:var(--mut);margin:10px 0 12px}
 .grp{font:700 19px "Barlow Condensed",sans-serif;margin:18px 0 6px;color:var(--acc2)}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px 10px 14px}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 14px}
+li.nb{grid-template-columns:minmax(0,1fr) auto}
 .nm{font-weight:600;font-size:17px;overflow-wrap:anywhere}
 .dp{font-size:13px;color:var(--mut)}
 .loc{display:flex;gap:5px}
@@ -61,7 +93,7 @@ li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-ite
 .loc small{display:block;font:600 10px Barlow,sans-serif;opacity:.75}
 .loc strong{display:block;font:700 22px/1.05 "Barlow Condensed",sans-serif;white-space:nowrap}
 .ic{display:flex;gap:2px}
-.ic button{color:var(--mut);padding:0 10px;font-size:15px}.ic button:hover{color:var(--acc2)}
+.ic button{color:var(--mut);padding:0;width:38px;min-height:38px;display:grid;place-items:center;border-radius:8px}.ic button:hover{color:var(--acc2);background:var(--bg)}
 .lock{font-size:12px;margin-right:3px}
 .empty{text-align:center;color:var(--mut);padding:30px 16px;border:2px dashed var(--line);border-radius:12px}
 .note{font-size:14px;color:var(--mut);min-height:1.4em;margin:8px 0 0}
@@ -83,6 +115,7 @@ li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-ite
 .frase b{font-weight:700}
 .frase em{font-style:normal;color:var(--acc2);font-weight:600}
 .hit ul li{border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0 10px 0;background:transparent}
+.hit ul li.nb{grid-template-columns:minmax(0,1fr) auto}
 .hit ul li:first-child{border-top:0}
 .hit li .ic{border-top:0!important;padding-top:0!important}
 .multi{display:inline-block;font-size:12px;font-weight:600;color:var(--acc2);margin-left:6px;white-space:nowrap}
@@ -102,41 +135,69 @@ th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mut)}
 .first b{display:block;font-size:15px}
 .hint{font-size:13px;color:var(--mut);background:var(--bg);border-radius:8px;padding:8px 10px}
 @media(max-width:600px){
- li{grid-template-columns:minmax(0,1fr) auto}
- li .ic{grid-column:1/-1;justify-content:flex-end;border-top:1px solid var(--line);padding-top:4px}
- .loc div{min-width:52px}
+ li{gap:8px}
+ .ic{flex-direction:column;gap:0}
+ .ic button{width:34px;min-height:30px}
+ .loc div{min-width:48px;padding:2px 6px}
+ .loc strong{font-size:20px}
+ .brand b{font-size:19px}
+ .top .usr .nm-u{display:none}
 }
 @media(prefers-reduced-motion:no-preference){.dlg{animation:up .18s ease-out}@keyframes up{from{transform:translateY(10px);opacity:0}}}
 </style>
 </head>
 <body>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="./" id="brand"><span class="mk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8M7 17h10"/></svg></span><span><b>Localizador de Itens</b><small>Santher · Oficina</small></span></a>
+    <button class="entrar" id="entrar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Entrar</button>
+    <div class="mwrap hidden" id="sess">
+      <button class="usr" id="userBtn" aria-haspopup="true" aria-expanded="false"><span class="av" id="avatar"></span><span class="nm-u" id="sessUser"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="menu hidden" id="userMenu" role="menu">
+        <div class="lbl">Conectado como <b id="sessUser2"></b></div>
+        <button role="menuitem" id="trocarSenha"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Trocar senha</button>
+        <button role="menuitem" id="sair"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Sair</button>
+      </div>
+    </div>
+  </div>
+</header>
 <div class="wrap">
-  <div class="sessbar"><span class="sess hidden" id="sess">Conectado: <b id="sessUser"></b> <button class="sec" id="trocarSenha" style="min-height:36px;padding:0 10px;font-size:14px">Trocar senha</button> <button class="sec" id="sair" style="min-height:36px;padding:0 10px;font-size:14px">Sair</button></span></div>
-
   <!-- PÁGINA INICIAL -->
   <section id="vHome">
-    <h1>Onde está o item?</h1>
-    <p class="sub">Escolha o depósito ou busque em todos de uma vez.</p>
-    <input id="qHome" type="search" placeholder="Buscar em todos os depósitos" autocomplete="off" aria-label="Buscar em todos os depósitos" style="margin-top:16px">
-    <div class="deps" id="deps"></div>
+    <div class="hero">
+      <h1>Onde está o item?</h1>
+      <p class="sub">Digite o nome do item ou escolha um depósito.</p>
+    </div>
+    <div class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qHome" type="search" placeholder="Buscar em todos os depósitos" autocomplete="off" aria-label="Buscar em todos os depósitos"></div>
+    <div id="resHome" class="hidden"><div class="count" id="countHome"></div><div id="listaHome"></div></div>
+    <div id="depsBox">
+      <div class="sec-t">Depósitos</div>
+      <div class="deps" id="deps"></div>
+    </div>
     <p class="note" id="noteHome">Carregando itens…</p>
   </section>
 
   <!-- LISTA -->
   <section id="vLista" class="hidden">
-    <button class="back" id="voltar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-3px"><path d="M15 18l-6-6 6-6"/></svg> Depósitos</button>
-    <div class="head">
+    <button class="back" id="voltar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> Depósitos</button>
+    <div class="head" style="align-items:center">
       <div><h1 id="tLista"></h1><p class="sub" id="sLista"></p></div>
       <div class="acts">
-        <button class="sec" id="qrBtn">QR code</button>
-        <button class="sec" id="repBtn">Possíveis repetições</button>
-        <button class="sec" id="pdf">Exportar PDF</button>
-        <button class="sec" id="xls">Exportar Excel</button>
-        <button class="sec" id="imp"><span class="lock" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Importar planilha</button>
-        <button class="pri" id="novo"><span class="lock" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Incluir novo item</button>
+        <button class="pri ibtn hidden" id="novo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Incluir item</button>
+        <div class="mwrap">
+          <button class="sec ibtn" id="mais" aria-haspopup="true" aria-expanded="false" aria-label="Mais opções"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Mais</span><span class="dot hidden" id="maisDot"></span></button>
+          <div class="menu hidden" id="maisMenu" role="menu">
+            <button role="menuitem" id="pdf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>Exportar PDF</button>
+            <button role="menuitem" id="xls"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Exportar Excel</button>
+            <button role="menuitem" id="qrBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>QR code do depósito</button>
+            <hr>
+            <button role="menuitem" id="repBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>Possíveis repetições<span class="badge hidden" id="repN"></span></button>
+            <button role="menuitem" id="imp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Importar planilha</button>
+          </div>
+        </div>
       </div>
     </div>
-    <input id="q" type="search" placeholder="Digite o nome do item" autocomplete="off" aria-label="Buscar item">
+    <div class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Digite o nome do item" autocomplete="off" aria-label="Buscar item"></div>
     <div class="count" id="count"></div>
     <div id="lista"></div>
     <div class="note" id="note"></div>
@@ -270,11 +331,17 @@ let filtro='todos',logado=null,pendente=null,editId=null,delId=null;
 // ---------- LISTA ----------
 const ICO={"mec": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/>", "mot": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/>", "ele": "<path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/>", "cor": "<circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"12\" r=\"4\"/><path d=\"M6 9l12-1M6 15l12 1\"/>", "todos": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"4\" rx=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"4\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"18\" height=\"4\" rx=\"1\"/>"};
 const ico=id=>`<div class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[id]||''}</svg></div>`;
+const curto=n=>n.replace(/^Depósito\s+/,'');
+const CHEV='<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function home(){
   $('noteHome').textContent=erroCarga||(carregado?'':'Carregando itens…');$('noteHome').className='note'+(erroCarga?' err':'');
-  const n=id=>itens.filter(i=>id==='todos'||i.dep===id).length;
-  $('deps').innerHTML=deps.map(d=>`<button class="dep" data-id="${d.id}">${ico(d.id)}<div><b>${esc(d.nome)}</b><span>${n(d.id)} ${n(d.id)===1?'item':'itens'}</span></div></button>`).join('')
-    +`<button class="dep all" data-id="todos">${ico('todos')}<div><b>Todos os itens</b><span>${n('todos')} itens em ${deps.length} depósitos</span></div></button>`;
+  const n=id=>itens.filter(i=>id==='todos'||i.dep===id).length,qt=k=>`${k} ${k===1?'item':'itens'}`;
+  $('deps').innerHTML=deps.map(d=>`<button class="dep" data-id="${d.id}">${ico(d.id)}<div class="tx"><b>${esc(curto(d.nome))}</b><span>${qt(n(d.id))}</span></div>${CHEV}</button>`).join('')
+    +`<button class="dep all" data-id="todos">${ico('todos')}<div class="tx"><b>Todos os itens</b><span>${qt(n('todos'))} em ${deps.length} depósitos</span></div>${CHEV}</button>`;
+  // Busca direto na página inicial, sem trocar de tela
+  const q=$('qHome').value.trim();
+  $('resHome').classList.toggle('hidden',!q);$('depsBox').classList.toggle('hidden',!!q);
+  if(q){const r=htmlBusca(buscar(q,'todos'));$('countHome').textContent=r.count;$('listaHome').innerHTML=r.html}
 }
 // Navegação: a lista entra no histórico, então o "voltar" do celular volta para os depósitos.
 const urlDep=id=>location.pathname+'?dep='+encodeURIComponent(id);
@@ -301,38 +368,54 @@ function mostrarLista(id,busca){
 }
 $('deps').addEventListener('click',e=>{const b=e.target.closest('.dep');if(b)irLista(b.dataset.id)});
 $('voltar').addEventListener('click',irHome);
-$('qHome').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('qHome').value.trim())irLista('todos',$('qHome').value.trim())});
-$('qHome').addEventListener('input',()=>{const v=$('qHome').value;if(v.trim().length>=2)irLista('todos',v)});
-function visiveis(){
-  const q=norm($('q').value.trim()),t=q?q.split(/\s+/):[];
-  return itens.filter(i=>(filtro==='todos'||i.dep===filtro)&&t.every(x=>norm(i.nome+' '+depNome(i.dep)).includes(x)))
+$('qHome').addEventListener('input',home);
+$('brand').addEventListener('click',e=>{e.preventDefault();irHome()});
+function visiveis(){return buscar($('q').value,filtro)}
+function buscar(txt,onde){
+  const q=norm(String(txt).trim()),t=q?q.split(/\s+/):[];
+  return itens.filter(i=>(onde==='todos'||i.dep===onde)&&t.every(x=>norm(i.nome+' '+depNome(i.dep)).includes(x)))
     .sort((a,b)=>deps.findIndex(d=>d.id===a.dep)-deps.findIndex(d=>d.id===b.dep)||cmp(a.bloco,b.bloco)||cmp(a.prateleira,b.prateleira)||cmp(a.nome,b.nome));
 }
 const LOCK='<span class="lock" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>';
-const botoes=i=>{const l=logado?'':LOCK;return `<div class="ic"><button data-a="edit" aria-label="Editar ${esc(i.nome)}">${l}Editar</button><button data-a="del" aria-label="Excluir ${esc(i.nome)}">${l}Excluir</button></div>`};
+const I_EDIT='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const I_DEL='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+const botoes=i=>logado?`<div class="ic"><button data-a="edit" title="Editar" aria-label="Editar ${esc(i.nome)}">${I_EDIT}</button><button data-a="del" title="Excluir" aria-label="Excluir ${esc(i.nome)}">${I_DEL}</button></div>`:'';
+const nb=()=>logado?'':' class="nb"';
 const tags=i=>`<div class="loc"><div><small>BLOCO</small><strong>${esc(i.bloco)}</strong></div><div><small>PRAT.</small><strong>${esc(i.prateleira)}</strong></div></div>`;
+function htmlBusca(l){
+  if(!l.length)return {count:'',html:`<div class="empty">${erroCarga?esc(erroCarga):!carregado?'Carregando itens…':'Nenhum item encontrado. Tente outra palavra.'}</div>`};
+  const g=new Map();l.forEach(i=>{const k=chave(i);if(!g.has(k))g.set(k,[]);g.get(k).push(i)});
+  const nLoc=l.length,nIt=g.size;
+  return {count:`${nIt} ${nIt===1?'item encontrado':'itens encontrados'}${nLoc>nIt?` em ${nLoc} locais`:''}`,
+    html:[...g.values()].map(locs=>{
+      const nome=esc(locs[0].nome),varios=locs.length>1;
+      const frase=varios?`O item <b>${nome}</b> pode estar nas prateleiras:`:`O item <b>${nome}</b> está na prateleira:`;
+      return `<div class="hit"><p class="frase">${frase}</p><ul>${locs.map(i=>`<li${nb()} data-id="${esc(i.id)}"><div><div class="nm" style="font-size:15px">${esc(depNome(i.dep))}</div><div class="dp">Bloco ${esc(i.bloco)} · Prateleira ${esc(i.prateleira)}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul></div>`;
+    }).join('')};
+}
 function render(){
   if($('vLista').classList.contains('hidden')){home();return}
   if(typeof atualizarBotaoRep==='function')atualizarBotaoRep();
   const l=visiveis(),buscando=!!$('q').value.trim();
   if(!l.length){$('count').textContent='';$('lista').innerHTML=`<div class="empty">${erroCarga?esc(erroCarga):!carregado?'Carregando itens…':itens.length?'Nenhum item encontrado. Tente outra palavra.':'Nenhum item cadastrado.'}</div>`;return}
-  if(buscando){
-    const g=new Map();l.forEach(i=>{const k=chave(i);if(!g.has(k))g.set(k,[]);g.get(k).push(i)});
-    const nLoc=l.length,nIt=g.size;
-    $('count').textContent=`${nIt} ${nIt===1?'item encontrado':'itens encontrados'}${nLoc>nIt?` em ${nLoc} locais`:''}`;
-    $('lista').innerHTML=[...g.values()].map(locs=>{
-      const nome=esc(locs[0].nome),varios=locs.length>1;
-      const frase=varios?`O item <b>${nome}</b> pode estar nas prateleiras:`:`O item <b>${nome}</b> está na prateleira:`;
-      return `<div class="hit"><p class="frase">${frase}</p><ul>${locs.map(i=>`<li data-id="${esc(i.id)}"><div><div class="nm" style="font-size:15px">${esc(depNome(i.dep))}</div><div class="dp">Bloco ${esc(i.bloco)} · Prateleira ${esc(i.prateleira)}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul></div>`;
-    }).join('');
-    return;
-  }
+  if(buscando){const r=htmlBusca(l);$('count').textContent=r.count;$('lista').innerHTML=r.html;return}
   const qtd={};itens.forEach(i=>{const k=chave(i);qtd[k]=(qtd[k]||0)+1});
   $('count').textContent=`${l.length} ${l.length===1?'item':'itens'}`;
   const g={};l.forEach(i=>(g[i.dep]=g[i.dep]||[]).push(i));
-  $('lista').innerHTML=Object.keys(g).map(d=>`${filtro==='todos'?`<div class="grp">${esc(depNome(d))}</div>`:''}<ul>${g[d].map(i=>`<li data-id="${esc(i.id)}"><div><div class="nm">${esc(i.nome)}${qtd[chave(i)]>1?`<span class="multi">em ${qtd[chave(i)]} locais</span>`:''}</div>${filtro==='todos'?`<div class="dp">${esc(depNome(i.dep))}</div>`:''}</div>${tags(i)}${botoes(i)}</li>`).join('')}</ul>`).join('');
+  $('lista').innerHTML=Object.keys(g).map(d=>`${filtro==='todos'?`<div class="grp">${esc(depNome(d))}</div>`:''}<ul>${g[d].map(i=>`<li${nb()} data-id="${esc(i.id)}"><div><div class="nm">${esc(i.nome)}${qtd[chave(i)]>1?`<span class="multi">em ${qtd[chave(i)]} locais</span>`:''}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul>`).join('');
 }
 $('q').addEventListener('input',render);
+
+// ---------- MENUS ----------
+function fecharMenus(){document.querySelectorAll('.menu').forEach(m=>m.classList.add('hidden'));document.querySelectorAll('[aria-haspopup]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+function ligarMenu(btn,menu){
+  $(btn).addEventListener('click',e=>{e.stopPropagation();const abre=$(menu).classList.contains('hidden');fecharMenus();
+    if(abre){const m=$(menu);m.classList.remove('esq','hidden');$(btn).setAttribute('aria-expanded','true');if(m.getBoundingClientRect().left<8)m.classList.add('esq')}});
+  $(menu).addEventListener('click',e=>{if(e.target.closest('button'))fecharMenus()});
+}
+ligarMenu('mais','maisMenu');ligarMenu('userBtn','userMenu');
+document.addEventListener('click',e=>{if(!e.target.closest('.mwrap'))fecharMenus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharMenus()});
 
 // ---------- JANELAS ----------
 let ultimoFoco=null;
@@ -365,7 +448,9 @@ async function verificarSenha(u){
 onAuthStateChanged(auth,user=>{
   const u=user&&user.email?user.email.split('@')[0]:null;
   logado=u&&USUARIOS.includes(u)?u:null;
-  $('sessUser').textContent=logado||'';$('sess').classList.toggle('hidden',!logado);
+  $('sessUser').textContent=$('sessUser2').textContent=logado||'';$('avatar').textContent=logado?logado[0]:'';
+  $('sess').classList.toggle('hidden',!logado);$('entrar').classList.toggle('hidden',!!logado);$('novo').classList.toggle('hidden',!logado);
+  if(!logado)fecharMenus();
   if(logado)verificarSenha(logado);else{senhaOk=null;senhaLogin=''}
   render();
 });
@@ -403,7 +488,8 @@ $('fLogin').addEventListener('submit',async e=>{
   catch(err){nl(msgAuth(err),true);$('pwd').value='';$('pwd').focus()}
   btn.disabled=false;
 });
-$('sair').addEventListener('click',async()=>{await signOut(auth);note('Você saiu. As alterações voltaram a pedir senha.')});
+$('sair').addEventListener('click',async()=>{await signOut(auth);note('Você saiu.')});
+$('entrar').addEventListener('click',()=>exigirLogin(()=>note(`Conectado como ${logado}.`),'Entre para incluir, editar, excluir ou importar itens.'));
 
 // Trocar a própria senha (para trocar a senha provisória)
 const ns=(t,err)=>{$('noteSenha').textContent=t||'';$('noteSenha').className='note'+(err?' err':'')};
@@ -490,12 +576,13 @@ function checarDup(){
 ['nome','dep','bloco','prat'].forEach(id=>$(id).addEventListener('input',checarDup));
 
 $('novo').addEventListener('click',()=>exigirLogin(()=>formItem(null),'Para incluir um novo item, entre com usuário e senha.'));
-$('lista').addEventListener('click',e=>{
+function cliqueItem(e){
   const b=e.target.closest('button[data-a]');if(!b)return;
   const it=itens.find(i=>i.id===b.closest('li').dataset.id);if(!it)return;
   if(b.dataset.a==='edit')exigirLogin(()=>formItem(it),`Para editar “${it.nome}”, entre com usuário e senha.`);
   else exigirLogin(()=>{delId=it.id;$('delTxt').textContent=`“${it.nome}” será removido do ${depNome(it.dep)}.`;abrir('ovDel','confDel')},`Para excluir “${it.nome}”, entre com usuário e senha.`);
-});
+}
+$('lista').addEventListener('click',cliqueItem);$('listaHome').addEventListener('click',cliqueItem);
 
 // ---------- POSSÍVEIS REPETIÇÕES ----------
 // Agrupa itens com o mesmo nome, ignorando maiúsculas, acentos, espaços, hífens e pontos
@@ -512,9 +599,8 @@ function gruposRep(){
   }).sort((a,b)=>(b.mesmoLocal-a.mesmoLocal)||cmp(a.itens[0].nome,b.itens[0].nome));
 }
 function atualizarBotaoRep(){
-  const n=gruposRep().length,b=$('repBtn');if(!b)return;
-  b.textContent=n?`Possíveis repetições (${n})`:'Possíveis repetições';
-  b.style.borderColor=n?'var(--acc)':'';
+  const n=gruposRep().length;
+  $('repN').textContent=n;$('repN').classList.toggle('hidden',!n);$('maisDot').classList.toggle('hidden',!n);
 }
 function renderRep(){
   const gs=gruposRep();
@@ -525,10 +611,10 @@ function renderRep(){
   $('repLista').innerHTML=gs.map(g=>{
     const selo=g.mesmoLocal?'<span class="st dupl">Mesmo local</span>':'<span class="st warn">Locais diferentes</span>';
     const extra=g.nomesDif?' <span class="st warn">Nome escrito diferente</span>':'';
-    return `<div class="hit"><p class="frase" style="margin-bottom:6px"><b>${esc(g.itens[0].nome)}</b> aparece ${g.itens.length} vezes</p><div class="resumo" style="margin:0 0 8px">${selo}${extra}</div><ul>${g.itens.map(i=>`<li data-id="${esc(i.id)}"><div><div class="nm" style="font-size:15px">${esc(i.nome)}</div><div class="dp">${esc(depNome(i.dep))} · Bloco ${esc(i.bloco)} · Prateleira ${esc(i.prateleira)}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul></div>`;
+    return `<div class="hit"><p class="frase" style="margin-bottom:6px"><b>${esc(g.itens[0].nome)}</b> aparece ${g.itens.length} vezes</p><div class="resumo" style="margin:0 0 8px">${selo}${extra}</div><ul>${g.itens.map(i=>`<li${nb()} data-id="${esc(i.id)}"><div><div class="nm" style="font-size:15px">${esc(i.nome)}</div><div class="dp">${esc(depNome(i.dep))} · Bloco ${esc(i.bloco)} · Prateleira ${esc(i.prateleira)}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul></div>`;
   }).join('');
 }
-$('repBtn').addEventListener('click',()=>{renderRep();abrir('ovRep','repBtn')});
+$('repBtn').addEventListener('click',()=>{renderRep();abrir('ovRep','mais')});
 $('repLista').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const it=itens.find(i=>i.id===b.closest('li').dataset.id);if(!it)return;
