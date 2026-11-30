@@ -1,10 +1,9 @@
 # invent-rio_oficina
 
-**Localizador de Itens**: sistema web para achar em qual depósito, bloco e prateleira está cada item.
+**Localizador de Itens** é um sistema web para encontrar rapidamente onde cada item está guardado na oficina: em qual depósito, bloco e prateleira.
 
-- Busca por nome em um depósito ou em todos
-- Incluir, editar, excluir e importar planilha (só usuários autorizados)
-- Exportar PDF e Excel, QR code por depósito
-- Dados e hospedagem no Firebase
+Os itens ficam organizados em quatro depósitos: Mecânica, Motores, Elétrica e Correias. Qualquer pessoa com o link pode buscar um item pelo nome e ver onde ele está. Quando o mesmo item está em mais de um lugar, o sistema mostra todos os locais.
 
-Veja o passo a passo de configuração e publicação em [LEIAME.md](LEIAME.md).
+Só os usuários autorizados podem incluir, editar, excluir ou importar itens de uma planilha. O sistema avisa quando um item já está cadastrado, para evitar duplicados, e mostra os itens que parecem repetidos.
+
+A lista pode ser exportada em PDF ou Excel. Cada depósito tem um QR code para imprimir e colar na entrada: quem lê o código abre direto a lista daquele depósito.
