@@ -912,7 +912,7 @@ function aplicarDeps(lista,doBanco){
   render();
 }
 onSnapshot(collection(db,'depositos'),snap=>{
-  if(snap.empty)return aplicarDeps(PADRAO.slice(),false);
+  if(snap.empty||!snap.docs.length)return aplicarDeps(PADRAO.slice(),false);
   aplicarDeps(snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ordem??0)-(b.ordem??0)||cmp(a.nome,b.nome)),true);
 },()=>aplicarDeps(PADRAO.slice(),false));
 onSnapshot(collection(db,'itens'),snap=>{
