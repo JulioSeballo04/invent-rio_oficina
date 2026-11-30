@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Mesma lista do config.js (com @localizador.app no final)
+    function autorizado() {
+      return request.auth != null && request.auth.token.email in [
+        'julio.seballo@localizador.app',
+        'gabriel.vaz@localizador.app',
+        'gustavo.ducci@localizador.app',
+        'matheus.resende@localizador.app'
+      ];
+    }
+
+    // Todo mundo pode CONSULTAR os itens; só os usuários autorizados alteram.
+    match /itens/{id} {
+      allow read: if true;
+      allow write: if autorizado();
+    }
+
+    // Marca quem já criou a senha (para o app saber se é primeiro acesso).
+    match /usuarios/{u} {
+      allow read: if true;
+      allow create: if autorizado() && request.auth.token.email == u + '@localizador.app';
+      allow update, delete: if false;
+    }
+  }
+}

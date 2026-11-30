@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Localizador de Itens</title>
+<meta name="theme-color" content="#151916">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: prático, de almoxarifado.
+   IDEA: etiqueta de prateleira com o endereço Depósito / Bloco / Prateleira.
+   PICTURE: cartões grandes dos depósitos na página inicial; dentro, a lista de etiquetas.
+   COLOUR and TYPE: concreto, etiquetas brancas, laranja de sinalização; Barlow Condensed + Barlow.
+   LAYOUT: início com busca e cartões; lista com voltar, busca e ações; login em janela sobreposta. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9ebe6,#131614);--card:light-dark(#fff,#1d221f);--ink:light-dark(#151916,#eef1ec);
+--mut:light-dark(#5d655f,#a2aba4);--line:light-dark(#d3d7d0,#2e3530);--acc:#e2531f;--acc2:light-dark(#b93d10,#ff8a5b);
+--code:light-dark(#151916,#eef1ec);--codeink:light-dark(#fff,#131614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:960px;margin:0 auto;padding:clamp(18px,4vw,36px) max(4vw,12px) 60px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font:700 clamp(30px,5.5vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-wrap:balance}
+h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.sub{color:var(--mut);margin:0}
+.demo{font-size:13px;color:var(--mut);margin:10px 0 0}
+button{font:600 16px Barlow,sans-serif;min-height:44px;border-radius:9px;border:0;padding:0 16px;cursor:pointer;white-space:nowrap;color:var(--ink);background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--acc);color:#fff}.pri:hover{background:#c9461a}
+.sec{border:1.5px solid var(--line);background:var(--card)}.sec:hover{border-color:var(--ink)}
+input,select{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.hidden{display:none!important}
+.sessbar{display:flex;justify-content:flex-end;min-height:0;margin-bottom:6px}
+.deps{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:18px}
+.dep{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:18px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;min-height:140px;white-space:normal;overflow:hidden}
+.dep:hover{border-color:var(--acc)}
+.dep .ico{width:44px;height:44px;border-radius:11px;background:var(--code);color:var(--codeink);display:grid;place-items:center}
+.dep b{display:block;font:700 24px/1.05 "Barlow Condensed",sans-serif}
+.dep span{font-size:14px;color:var(--mut)}
+.dep.all{grid-column:1/-1;min-height:110px;background:var(--code);color:var(--codeink);border-color:var(--code)}
+.dep.all span{color:inherit;opacity:.75}.dep.all .ico{background:var(--acc);color:#fff}
+.back{color:var(--mut);padding:0 8px 0 0;margin-bottom:6px}.back:hover{color:var(--acc2)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sess{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.sess b{color:var(--ink)}
+#q{font-size:19px;min-height:54px;border-width:2px;padding:12px 16px}
+#q:focus{border-color:var(--acc)}
+.count{font-size:14px;color:var(--mut);margin:6px 0 12px}
+.grp{font:700 19px "Barlow Condensed",sans-serif;margin:18px 0 6px;color:var(--acc2)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px 10px 14px}
+.nm{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.dp{font-size:13px;color:var(--mut)}
+.loc{display:flex;gap:5px}
+.loc div{text-align:center;border:2px solid var(--code);border-radius:8px;min-width:58px;padding:2px 8px}
+.loc div:first-child{background:var(--code);color:var(--codeink)}
+.loc small{display:block;font:600 10px Barlow,sans-serif;opacity:.75}
+.loc strong{display:block;font:700 22px/1.05 "Barlow Condensed",sans-serif;white-space:nowrap}
+.ic{display:flex;gap:2px}
+.ic button{color:var(--mut);padding:0 10px;font-size:15px}.ic button:hover{color:var(--acc2)}
+.lock{font-size:12px;margin-right:3px}
+.empty{text-align:center;color:var(--mut);padding:30px 16px;border:2px dashed var(--line);border-radius:12px}
+.note{font-size:14px;color:var(--mut);min-height:1.4em;margin:8px 0 0}
+.note.err{color:var(--acc2)}
+/* janela */
+.ov{position:fixed;inset:0;background:rgba(10,12,11,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.dlg{background:var(--card);color:var(--ink);border-radius:16px;padding:20px;width:min(440px,100%);box-shadow:0 30px 60px -20px rgba(0,0,0,.5);max-height:calc(100vh - 32px);overflow:auto}
+.dlg form{display:grid;gap:12px;margin-top:12px}
+.dlg .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.dlg .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.dlg.wide{width:min(720px,100%)}
+.dup{border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;border:1.5px solid}
+.dup.warn{background:light-dark(#fff4e5,#2b2113);border-color:#e9a23b;color:var(--ink)}
+.dup.bad{background:light-dark(#fdecea,#2d1512);border-color:var(--acc);color:var(--ink)}
+.dup b{display:block;margin-bottom:2px}
+.dup ul{display:block;margin:4px 0 0;padding-left:18px}.dup li{display:list-item;background:none;border:0;padding:0;margin:0}
+.hit{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 6px;margin-bottom:12px}
+.frase{margin:0 0 10px;font-size:17px;line-height:1.35}
+.frase b{font-weight:700}
+.frase em{font-style:normal;color:var(--acc2);font-weight:600}
+.hit ul li{border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0 10px 0;background:transparent}
+.hit ul li:first-child{border-top:0}
+.hit li .ic{border-top:0!important;padding-top:0!important}
+.multi{display:inline-block;font-size:12px;font-weight:600;color:var(--acc2);margin-left:6px;white-space:nowrap}
+.scroll{overflow-x:auto;max-height:300px;overflow-y:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td:first-child{white-space:normal;min-width:160px}
+th{position:sticky;top:0;background:var(--card);font-size:12px;color:var(--mut)}
+.st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.st.ok{background:light-dark(#e3f1e6,#16301d);color:light-dark(#1d6b33,#8fd6a3)}
+.st.warn{background:light-dark(#fff1d6,#33270f);color:light-dark(#8a5a00,#f2c46b)}
+.st.dupl{background:light-dark(#fde3df,#3a1a15);color:var(--acc2)}
+.resumo{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.who{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border-radius:9px;padding:6px 6px 6px 12px;font-size:15px}
+.link{color:var(--acc2);min-height:36px;padding:0 10px;font-size:15px}
+.first{border:1.5px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.first b{display:block;font-size:15px}
+.hint{font-size:13px;color:var(--mut);background:var(--bg);border-radius:8px;padding:8px 10px}
+@media(max-width:600px){
+ li{grid-template-columns:minmax(0,1fr) auto}
+ li .ic{grid-column:1/-1;justify-content:flex-end;border-top:1px solid var(--line);padding-top:4px}
+ .loc div{min-width:52px}
+}
+@media(prefers-reduced-motion:no-preference){.dlg{animation:up .18s ease-out}@keyframes up{from{transform:translateY(10px);opacity:0}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sessbar"><span class="sess hidden" id="sess">Conectado: <b id="sessUser"></b> <button class="sec" id="sair" style="min-height:36px;padding:0 10px;font-size:14px">Sair</button></span></div>
+
+  <!-- PÁGINA INICIAL -->
+  <section id="vHome">
+    <h1>Onde está o item?</h1>
+    <p class="sub">Escolha o depósito ou busque em todos de uma vez.</p>
+    <input id="qHome" type="search" placeholder="Buscar em todos os depósitos" autocomplete="off" aria-label="Buscar em todos os depósitos" style="margin-top:16px">
+    <div class="deps" id="deps"></div>
+    <p class="note" id="noteHome">Carregando itens…</p>
+  </section>
+
+  <!-- LISTA -->
+  <section id="vLista" class="hidden">
+    <button class="back" id="voltar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-3px"><path d="M15 18l-6-6 6-6"/></svg> Depósitos</button>
+    <div class="head">
+      <div><h1 id="tLista"></h1><p class="sub" id="sLista"></p></div>
+      <div class="acts">
+        <button class="sec" id="qrBtn">QR code</button>
+        <button class="sec" id="repBtn">Possíveis repetições</button>
+        <button class="sec" id="pdf">Exportar PDF</button>
+        <button class="sec" id="xls">Exportar Excel</button>
+        <button class="sec" id="imp"><span class="lock" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Importar planilha</button>
+        <button class="pri" id="novo"><span class="lock" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Incluir novo item</button>
+      </div>
+    </div>
+    <input id="q" type="search" placeholder="Digite o nome do item" autocomplete="off" aria-label="Buscar item">
+    <div class="count" id="count"></div>
+    <div id="lista"></div>
+    <div class="note" id="note"></div>
+  </section>
+</div>
+
+<!-- Janela de login -->
+<div class="ov hidden" id="ovLogin" role="dialog" aria-modal="true" aria-labelledby="tLogin">
+  <div class="dlg">
+    <h2 id="tLogin">Acesso restrito</h2>
+    <div class="sub" id="motivo">Para alterar a lista, entre com seu usuário.</div>
+    <form id="fLogin" autocomplete="off" novalidate>
+      <div id="stUser"><label for="usr">Usuário</label><input id="usr" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nome.sobrenome"></div>
+      <div id="stWho" class="who hidden"><span>Usuário: <b id="whoName"></b></span><button type="button" class="link" id="trocarUsr">Trocar</button></div>
+      <div id="stFirst" class="hidden">
+        <div class="first"><b>Primeiro acesso</b>Crie sua senha. Ela vai ser pedida sempre que você alterar a lista.</div>
+        <label for="nova">Nova senha (mínimo 6 caracteres)</label><input id="nova" type="password" autocomplete="new-password">
+        <label for="nova2" style="margin-top:10px">Confirme a senha</label><input id="nova2" type="password" autocomplete="new-password">
+      </div>
+      <div id="stPwd" class="hidden"><label for="pwd">Senha</label><input id="pwd" type="password" autocomplete="current-password"></div>
+      <div class="note" id="noteLogin" style="margin:0"></div>
+      <div class="btns"><button type="button" class="sec" data-close>Cancelar</button><button class="pri" id="btnLogin">Continuar</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Janela de item -->
+<div class="ov hidden" id="ovItem" role="dialog" aria-modal="true" aria-labelledby="tItem">
+  <div class="dlg">
+    <h2 id="tItem">Novo item</h2>
+    <form id="fItem" autocomplete="off">
+      <div><label for="nome">Nome do item</label><input id="nome" required maxlength="120" placeholder="Ex.: Rolamento 6205"></div>
+      <div><label for="dep">Depósito</label><select id="dep"></select></div>
+      <div class="row">
+        <div><label for="bloco">Bloco</label><input id="bloco" required maxlength="20" placeholder="A"></div>
+        <div><label for="prat">Prateleira</label><input id="prat" required maxlength="20" placeholder="3"></div>
+      </div>
+      <div id="dupBox" class="dup hidden" role="status"></div>
+      <div class="btns"><button type="button" class="sec" data-close>Cancelar</button><button class="pri" id="salvar">Salvar</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Importar planilha -->
+<div class="ov hidden" id="ovImp" role="dialog" aria-modal="true" aria-labelledby="tImp">
+  <div class="dlg wide">
+    <h2 id="tImp">Importar itens de uma planilha</h2>
+    <p class="sub" style="margin-bottom:10px">Use uma planilha do Excel com as colunas <b>Nome do item</b>, <b>Depósito</b>, <b>Bloco</b> e <b>Prateleira</b>. A primeira linha é o cabeçalho.</p>
+    <p class="sub" id="impDepInfo" style="margin-bottom:10px"></p>
+    <div class="acts" style="margin-bottom:12px"><button class="sec" id="modelo">Baixar planilha modelo</button></div>
+    <label for="arq">Arquivo (.xlsx, .xls ou .csv)</label>
+    <input type="file" id="arq" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
+    <div class="note" id="noteImp"></div>
+    <div id="impResumo"></div>
+    <div class="scroll" id="impPrev"></div>
+    <div class="btns" style="margin-top:14px"><button class="sec" data-close>Cancelar</button><button class="pri hidden" id="impOk">Importar</button></div>
+  </div>
+</div>
+
+<!-- QR code -->
+<div class="ov hidden" id="ovQr" role="dialog" aria-modal="true" aria-labelledby="tQr">
+  <div class="dlg" style="text-align:center">
+    <h2 id="tQr">QR code</h2>
+    <p class="sub" id="qrTxt"></p>
+    <canvas id="qrCv" width="400" height="400" style="width:240px;height:240px;background:#fff;border-radius:12px;padding:8px;border:1px solid var(--line);margin:14px auto 6px;display:block"></canvas>
+    <div class="dp" id="qrLink" style="overflow-wrap:anywhere"></div>
+    <div class="btns" style="justify-content:center;margin-top:14px"><button class="sec" data-close>Fechar</button><button class="pri" id="qrPdf">Baixar cartaz A4 (PDF)</button></div>
+  </div>
+</div>
+
+<!-- Possíveis repetições -->
+<div class="ov hidden" id="ovRep" role="dialog" aria-modal="true" aria-labelledby="tRep">
+  <div class="dlg wide">
+    <h2 id="tRep">Possíveis repetições</h2>
+    <p class="sub" id="repInfo" style="margin-bottom:10px"></p>
+    <div id="repLista" class="scroll" style="max-height:60vh"></div>
+    <div class="btns" style="margin-top:14px"><button class="sec" data-close>Fechar</button></div>
+  </div>
+</div>
+
+<!-- Confirmar exclusão -->
+<div class="ov hidden" id="ovDel" role="dialog" aria-modal="true" aria-labelledby="tDel">
+  <div class="dlg">
+    <h2 id="tDel">Excluir item?</h2>
+    <p class="sub" id="delTxt"></p>
+    <div class="btns" style="margin-top:16px"><button class="sec" data-close>Cancelar</button><button class="pri" id="confDel">Excluir</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig, USUARIOS, DOMINIO, DEPOSITOS } from "./config.js";
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+setPersistence(auth,browserSessionPersistence).catch(()=>{});
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const cmp=(a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true,sensitivity:'base'});
+const note=(t,err)=>{$('note').textContent=t||'';$('note').className='note'+(err?' err':'')};
+const erroFb=e=>e&&e.code==='permission-denied'?'Sem permissão para alterar. Saia e entre de novo; se continuar, confira as regras do Firestore.':'Não foi possível salvar. Verifique a internet e tente de novo.';
+
+const deps=DEPOSITOS;
+const depNome=id=>deps.find(d=>d.id===id)?.nome||'';
+const chave=i=>norm(i.nome).replace(/[^a-z0-9]/g,''); // ignora espaços, hífens e pontos
+const mesmoLocal=(a,b)=>a.dep===b.dep&&norm(a.bloco)===norm(b.bloco)&&norm(a.prateleira)===norm(b.prateleira);
+const locTxt=i=>`${depNome(i.dep)}, Bloco ${i.bloco}, Prateleira ${i.prateleira}`;
+let itens=[],carregado=false;
+let filtro='todos',logado=null,pendente=null,editId=null,delId=null;
+
+// ---------- LISTA ----------
+const ICO={"mec": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/>", "mot": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1\"/>", "ele": "<path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/>", "cor": "<circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"12\" r=\"4\"/><path d=\"M6 9l12-1M6 15l12 1\"/>", "todos": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"4\" rx=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"4\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"18\" height=\"4\" rx=\"1\"/>"};
+const ico=id=>`<div class="ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[id]||''}</svg></div>`;
+function home(){
+  $('noteHome').textContent=carregado?'':'Carregando itens…';
+  const n=id=>itens.filter(i=>id==='todos'||i.dep===id).length;
+  $('deps').innerHTML=deps.map(d=>`<button class="dep" data-id="${d.id}">${ico(d.id)}<div><b>${esc(d.nome)}</b><span>${n(d.id)} ${n(d.id)===1?'item':'itens'}</span></div></button>`).join('')
+    +`<button class="dep all" data-id="todos">${ico('todos')}<div><b>Todos os itens</b><span>${n('todos')} itens em ${deps.length} depósitos</span></div></button>`;
+}
+function irHome(){history.replaceState(null,'',location.pathname);$('vLista').classList.add('hidden');$('vHome').classList.remove('hidden');$('qHome').value='';home();window.scrollTo(0,0)}
+function irLista(id,busca){
+  filtro=id;history.replaceState(null,'',location.pathname+(id==='todos'?'':'?dep='+encodeURIComponent(id)));$('vHome').classList.add('hidden');$('vLista').classList.remove('hidden');
+  $('tLista').textContent=id==='todos'?'Todos os itens':depNome(id);
+  $('sLista').textContent=id==='todos'?'Itens de todos os depósitos.':'Busque pelo nome e veja o bloco e a prateleira.';
+  $('q').value=busca||'';note('');render();window.scrollTo(0,0);setTimeout(()=>$('q').focus(),30);
+}
+$('deps').addEventListener('click',e=>{const b=e.target.closest('.dep');if(b)irLista(b.dataset.id)});
+$('voltar').addEventListener('click',irHome);
+$('qHome').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('qHome').value.trim())irLista('todos',$('qHome').value.trim())});
+$('qHome').addEventListener('input',()=>{const v=$('qHome').value;if(v.trim().length>=2)irLista('todos',v)});
+function visiveis(){
+  const q=norm($('q').value.trim()),t=q?q.split(/\s+/):[];
+  return itens.filter(i=>(filtro==='todos'||i.dep===filtro)&&t.every(x=>norm(i.nome+' '+depNome(i.dep)).includes(x)))
+    .sort((a,b)=>deps.findIndex(d=>d.id===a.dep)-deps.findIndex(d=>d.id===b.dep)||cmp(a.bloco,b.bloco)||cmp(a.prateleira,b.prateleira)||cmp(a.nome,b.nome));
+}
+const LOCK='<span class="lock" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>';
+const botoes=i=>{const l=logado?'':LOCK;return `<div class="ic"><button data-a="edit" aria-label="Editar ${esc(i.nome)}">${l}Editar</button><button data-a="del" aria-label="Excluir ${esc(i.nome)}">${l}Excluir</button></div>`};
+const tags=i=>`<div class="loc"><div><small>BLOCO</small><strong>${esc(i.bloco)}</strong></div><div><small>PRAT.</small><strong>${esc(i.prateleira)}</strong></div></div>`;
+function render(){
+  if($('vLista').classList.contains('hidden')){home();return}
+  if(typeof atualizarBotaoRep==='function')atualizarBotaoRep();
+  const l=visiveis(),buscando=!!$('q').value.trim();
+  if(!l.length){$('count').textContent='';$('lista').innerHTML=`<div class="empty">${!carregado?'Carregando itens…':itens.length?'Nenhum item encontrado. Tente outra palavra.':'Nenhum item cadastrado.'}</div>`;return}
+  if(buscando){
+    const g=new Map();l.forEach(i=>{const k=chave(i);if(!g.has(k))g.set(k,[]);g.get(k).push(i)});
+    const nLoc=l.length,nIt=g.size;
+    $('count').textContent=`${nIt} ${nIt===1?'item encontrado':'itens encontrados'}${nLoc>nIt?` em ${nLoc} locais`:''}`;
+    $('lista').innerHTML=[...g.values()].map(locs=>{
+      const nome=esc(locs[0].nome),varios=locs.length>1;
+      const frase=varios?`O item <b>${nome}</b> pode estar nas prateleiras:`:`O item <b>${nome}</b> está na prateleira:`;
+      return `<div class="hit"><p class="frase">${frase}</p><ul>${locs.map(i=>`<li data-id="${esc(i.id)}"><div><div class="nm" style="font-size:15px">${esc(depNome(i.dep))}</div><div class="dp">Bloco ${esc(i.bloco)} · Prateleira ${esc(i.prateleira)}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul></div>`;
+    }).join('');
+    return;
+  }
+  const qtd={};itens.forEach(i=>{const k=chave(i);qtd[k]=(qtd[k]||0)+1});
+  $('count').textContent=`${l.length} ${l.length===1?'item':'itens'}`;
+  const g={};l.forEach(i=>(g[i.dep]=g[i.dep]||[]).push(i));
+  $('lista').innerHTML=Object.keys(g).map(d=>`${filtro==='todos'?`<div class="grp">${esc(depNome(d))}</div>`:''}<ul>${g[d].map(i=>`<li data-id="${esc(i.id)}"><div><div class="nm">${esc(i.nome)}${qtd[chave(i)]>1?`<span class="multi">em ${qtd[chave(i)]} locais</span>`:''}</div>${filtro==='todos'?`<div class="dp">${esc(depNome(i.dep))}</div>`:''}</div>${tags(i)}${botoes(i)}</li>`).join('')}</ul>`).join('');
+}
+$('q').addEventListener('input',render);
+
+// ---------- JANELAS ----------
+let ultimoFoco=null;
+function abrir(id,foco){ultimoFoco=document.activeElement;$(id).classList.remove('hidden');setTimeout(()=>$(foco)?.focus(),30)}
+function fechar(id){$(id).classList.add('hidden');ultimoFoco?.focus?.()}
+document.querySelectorAll('.ov').forEach(ov=>{
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]')){if(ov.id==='ovLogin')pendente=null;fechar(ov.id)}});
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=[...document.querySelectorAll('.ov')].find(x=>!x.classList.contains('hidden'));if(o){if(o.id==='ovLogin')pendente=null;fechar(o.id)}});
+
+// ---------- LOGIN: usuários autorizados; no primeiro acesso cada um cria a sua senha ----------
+const emailDe=u=>u+'@'+DOMINIO;
+let etapa='user',usrAtual='';
+const nl=(t,err)=>{$('noteLogin').textContent=t||'';$('noteLogin').className='note'+(err?' err':'')};
+function etapaLogin(e){
+  etapa=e;
+  $('stUser').classList.toggle('hidden',e!=='user');$('stWho').classList.toggle('hidden',e==='user');
+  $('stFirst').classList.toggle('hidden',e!=='first');$('stPwd').classList.toggle('hidden',e!=='pwd');
+  $('whoName').textContent=usrAtual;
+  $('btnLogin').textContent=e==='user'?'Continuar':e==='first'?'Criar senha e entrar':'Entrar';
+  setTimeout(()=>$(e==='user'?'usr':e==='first'?'nova':'pwd').focus(),30);
+}
+function exigirLogin(acao,motivo){
+  if(logado)return acao();
+  pendente=acao;$('motivo').textContent=motivo;$('fLogin').reset();nl('');usrAtual='';etapaLogin('user');abrir('ovLogin','usr');
+}
+onAuthStateChanged(auth,user=>{
+  const u=user&&user.email?user.email.split('@')[0]:null;
+  logado=u&&USUARIOS.includes(u)?u:null;
+  $('sessUser').textContent=logado||'';$('sess').classList.toggle('hidden',!logado);
+  render();
+});
+function aposEntrar(){
+  $('ovLogin').classList.add('hidden');
+  const a=pendente;pendente=null;
+  const espera=()=>{if(logado){if(a)a()}else setTimeout(espera,100)};espera();
+}
+$('trocarUsr').addEventListener('click',()=>{$('fLogin').reset();nl('');usrAtual='';etapaLogin('user')});
+const msgAuth=e=>{const c=e&&e.code||'';
+  if(c==='auth/too-many-requests')return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+  if(c==='auth/network-request-failed')return 'Sem conexão com a internet.';
+  if(c==='auth/weak-password')return 'Senha fraca. Use pelo menos 6 caracteres.';
+  if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/invalid-login-credentials')return 'Senha incorreta.';
+  if(c==='auth/user-not-found')return 'Este usuário ainda não criou a senha.';
+  return 'Não foi possível entrar. Tente de novo.';};
+$('fLogin').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=$('btnLogin');if(btn.disabled)return;
+  if(etapa==='user'){
+    const u=$('usr').value.trim().toLowerCase();
+    if(!u)return nl('Digite seu usuário.',true);
+    if(!USUARIOS.includes(u))return nl('Usuário não autorizado. Confira se digitou certo (ex.: nome.sobrenome).',true);
+    usrAtual=u;btn.disabled=true;nl('Verificando…');
+    try{const s=await getDoc(doc(db,'usuarios',u));nl('');etapaLogin(s.exists()?'pwd':'first')}
+    catch{nl('Sem conexão. Verifique a internet.',true)}
+    btn.disabled=false;
+  } else if(etapa==='first'){
+    const p=$('nova').value,p2=$('nova2').value;
+    if(p.length<6)return nl('A senha precisa ter pelo menos 6 caracteres.',true);
+    if(p!==p2)return nl('As senhas não conferem. Digite de novo.',true);
+    btn.disabled=true;nl('Criando senha…');
+    try{
+      await createUserWithEmailAndPassword(auth,emailDe(usrAtual),p);
+      try{await setDoc(doc(db,'usuarios',usrAtual),{criado:Date.now()})}catch{}
+      note(`Senha criada para ${usrAtual}.`);nl('');aposEntrar();
+    }catch(err){
+      if(err&&err.code==='auth/email-already-in-use'){etapaLogin('pwd');nl('Este usuário já tem senha. Digite a senha.',true)}
+      else nl(msgAuth(err),true);
+    }
+    btn.disabled=false;
+  } else {
+    btn.disabled=true;nl('Entrando…');
+    try{await signInWithEmailAndPassword(auth,emailDe(usrAtual),$('pwd').value);nl('');aposEntrar()}
+    catch(err){nl(msgAuth(err),true);$('pwd').value='';$('pwd').focus()}
+    btn.disabled=false;
+  }
+});
+$('sair').addEventListener('click',async()=>{await signOut(auth);note('Você saiu. As alterações voltaram a pedir senha.')});
+
+// ---------- INCLUIR / EDITAR / EXCLUIR ----------
+$('dep').innerHTML=deps.map(d=>`<option value="${d.id}">${esc(d.nome)}</option>`).join('');
+function formItem(item){
+  editId=item?item.id:null;$('tItem').textContent=item?'Editar item':'Novo item';
+  $('nome').value=item?.nome||'';$('dep').value=item?.dep||(filtro!=='todos'?filtro:'mec');
+  $('bloco').value=item?.bloco||'';$('prat').value=item?.prateleira||'';checarDup();abrir('ovItem','nome');
+}
+function checarDup(){
+  const d={nome:$('nome').value.trim(),dep:$('dep').value,bloco:$('bloco').value.trim(),prateleira:$('prat').value.trim()};
+  const box=$('dupBox');
+  if(!d.nome){box.className='dup hidden';$('salvar').disabled=false;return {exato:null,iguais:[]}}
+  const iguais=itens.filter(i=>i.id!==editId&&chave(i)===chave(d));
+  const exato=d.bloco&&d.prateleira?iguais.find(i=>mesmoLocal(i,d)):null;
+  if(exato){
+    box.className='dup bad';box.innerHTML=`<b>Item duplicado</b>“${esc(exato.nome)}” já está cadastrado neste mesmo local (${esc(locTxt(exato))}). Mude o local ou cancele.`;
+    $('salvar').disabled=true;
+  } else if(iguais.length){
+    box.className='dup warn';box.innerHTML=`<b>Atenção: este item já está cadastrado</b>Ele já aparece em:<ul>${iguais.map(i=>`<li>${esc(locTxt(i))}</li>`).join('')}</ul>Se salvar, ele vai ficar em ${iguais.length+1} locais.`;
+    $('salvar').disabled=false;
+  } else {box.className='dup hidden';$('salvar').disabled=false}
+  return {exato,iguais};
+}
+['nome','dep','bloco','prat'].forEach(id=>$(id).addEventListener('input',checarDup));
+
+$('novo').addEventListener('click',()=>exigirLogin(()=>formItem(null),'Para incluir um novo item, entre com usuário e senha.'));
+$('lista').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const it=itens.find(i=>i.id===b.closest('li').dataset.id);if(!it)return;
+  if(b.dataset.a==='edit')exigirLogin(()=>formItem(it),`Para editar “${it.nome}”, entre com usuário e senha.`);
+  else exigirLogin(()=>{delId=it.id;$('delTxt').textContent=`“${it.nome}” será removido do ${depNome(it.dep)}.`;abrir('ovDel','confDel')},`Para excluir “${it.nome}”, entre com usuário e senha.`);
+});
+
+// ---------- POSSÍVEIS REPETIÇÕES ----------
+// Agrupa itens com o mesmo nome, ignorando maiúsculas, acentos, espaços, hífens e pontos
+// (ex.: "Rolamento 6202 - 2RS" e "ROLAMENTO 6202-2RS").
+const chaveRep=i=>norm(i.nome).replace(/[^a-z0-9]/g,'');
+function gruposRep(){
+  const base=itens.filter(i=>filtro==='todos'||i.dep===filtro),g=new Map();
+  base.forEach(i=>{const k=chaveRep(i);if(!k)return;if(!g.has(k))g.set(k,[]);g.get(k).push(i)});
+  return [...g.values()].filter(l=>l.length>1).map(l=>{
+    const locais=new Map();l.forEach(i=>{const k=i.dep+'|'+norm(i.bloco)+'|'+norm(i.prateleira);locais.set(k,(locais.get(k)||0)+1)});
+    const mesmoLocal=[...locais.values()].some(n=>n>1);
+    const nomesDif=new Set(l.map(i=>i.nome.trim())).size>1;
+    return {itens:l.sort((a,b)=>cmp(a.bloco,b.bloco)||cmp(a.prateleira,b.prateleira)),mesmoLocal,nomesDif};
+  }).sort((a,b)=>(b.mesmoLocal-a.mesmoLocal)||cmp(a.itens[0].nome,b.itens[0].nome));
+}
+function atualizarBotaoRep(){
+  const n=gruposRep().length,b=$('repBtn');if(!b)return;
+  b.textContent=n?`Possíveis repetições (${n})`:'Possíveis repetições';
+  b.style.borderColor=n?'var(--acc)':'';
+}
+function renderRep(){
+  const gs=gruposRep();
+  const onde=filtro==='todos'?'em todos os depósitos':'no '+depNome(filtro);
+  if(!gs.length){$('repInfo').textContent=`Nenhuma repetição encontrada ${onde}.`;$('repLista').innerHTML='';return}
+  const dup=gs.filter(g=>g.mesmoLocal).length;
+  $('repInfo').textContent=`${gs.length} ${gs.length===1?'item aparece':'itens aparecem'} mais de uma vez ${onde}`+(dup?` (${dup} no mesmo local)`:'')+'. Confira e exclua o que estiver sobrando.';
+  $('repLista').innerHTML=gs.map(g=>{
+    const selo=g.mesmoLocal?'<span class="st dupl">Mesmo local</span>':'<span class="st warn">Locais diferentes</span>';
+    const extra=g.nomesDif?' <span class="st warn">Nome escrito diferente</span>':'';
+    return `<div class="hit"><p class="frase" style="margin-bottom:6px"><b>${esc(g.itens[0].nome)}</b> aparece ${g.itens.length} vezes</p><div class="resumo" style="margin:0 0 8px">${selo}${extra}</div><ul>${g.itens.map(i=>`<li data-id="${esc(i.id)}"><div><div class="nm" style="font-size:15px">${esc(i.nome)}</div><div class="dp">${esc(depNome(i.dep))} · Bloco ${esc(i.bloco)} · Prateleira ${esc(i.prateleira)}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul></div>`;
+  }).join('');
+}
+$('repBtn').addEventListener('click',()=>{renderRep();abrir('ovRep','repBtn')});
+$('repLista').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const it=itens.find(i=>i.id===b.closest('li').dataset.id);if(!it)return;
+  fechar('ovRep');
+  if(b.dataset.a==='edit')exigirLogin(()=>formItem(it),`Para editar “${it.nome}”, entre com usuário e senha.`);
+  else exigirLogin(()=>{delId=it.id;$('delTxt').textContent=`“${it.nome}” será removido do ${depNome(it.dep)} (Bloco ${it.bloco}, Prateleira ${it.prateleira}).`;abrir('ovDel','confDel')},`Para excluir “${it.nome}”, entre com usuário e senha.`);
+});
+$('fItem').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const d={nome:$('nome').value.trim(),dep:$('dep').value,bloco:$('bloco').value.trim().toUpperCase(),prateleira:$('prat').value.trim().toUpperCase()};
+  if(!d.nome||!d.bloco||!d.prateleira)return;
+  const c=checarDup();if(c.exato)return;
+  const aviso=c.iguais&&c.iguais.length?` Atenção: agora ele está em ${c.iguais.length+1} locais.`:'';
+  $('salvar').disabled=true;
+  try{
+    if(editId){await updateDoc(doc(db,'itens',editId),{...d,atualizado:Date.now(),por:logado});note(`“${d.nome}” atualizado.`+aviso)}
+    else{await addDoc(collection(db,'itens'),{...d,criado:Date.now(),por:logado});note(`“${d.nome}” incluído no ${depNome(d.dep)}, Bloco ${d.bloco}, Prateleira ${d.prateleira}.`+aviso)}
+    fechar('ovItem');
+  }catch(err){note(erroFb(err),true);fechar('ovItem')}
+  $('salvar').disabled=false;
+});
+$('confDel').addEventListener('click',async()=>{
+  const it=itens.find(i=>i.id===delId);delId=null;fechar('ovDel');if(!it)return;
+  try{await deleteDoc(doc(db,'itens',it.id));note(`“${it.nome}” excluído.`)}catch(err){note(erroFb(err),true)}
+});
+
+// ---------- IMPORTAR PLANILHA ----------
+let preImp=[];
+function salvarArquivo(nome,dados){
+  const blob=dados instanceof Blob?dados:new Blob([dados]);
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+const msgDl=()=>'Não foi possível baixar o arquivo.';
+function abrirImp(){
+  preImp=[];$('arq').value='';$('impResumo').innerHTML='';$('impPrev').innerHTML='';$('impOk').classList.add('hidden');$('noteImp').textContent='';
+  $('impDepInfo').textContent=filtro!=='todos'?`Linhas sem depósito vão para o ${depNome(filtro)}.`:'Na coluna Depósito, use: '+deps.map(d=>d.nome.replace('Depósito ','')).join(', ')+'.';
+  abrir('ovImp','arq');
+}
+$('imp').addEventListener('click',()=>exigirLogin(abrirImp,'Para importar itens, entre com usuário e senha.'));
+$('modelo').addEventListener('click',async()=>{
+  const linhas=[['Nome do item','Depósito','Bloco','Prateleira'],['Rolamento 6206 2RS','Mecânica','A','2'],['Motor trifásico 3 cv','Motores','A','3'],['Correia em V A-50','Correias','A','1']];
+  try{
+    if(window.XLSX){const ws=XLSX.utils.aoa_to_sheet(linhas);ws['!cols']=[{wch:34},{wch:14},{wch:8},{wch:11}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Itens');
+      salvarArquivo('modelo-itens.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));}
+    else salvarArquivo('modelo-itens.csv','\uFEFF'+linhas.map(r=>r.join(';')).join('\r\n'));
+    $('noteImp').textContent='Modelo baixado.';$('noteImp').className='note';
+  }catch(err){$('noteImp').textContent=msgDl(err);$('noteImp').className='note'+(err&&err.code==='declined'?'':' err')}
+});
+function lerCSV(txt){
+  const ls=txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());if(!ls.length)return [];
+  const sep=(ls[0].match(/;/g)||[]).length>=(ls[0].match(/,/g)||[]).length?';':',';
+  return ls.map(l=>{const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];
+    if(ch==='"'){if(q&&l[i+1]==='"'){c+='"';i++}else q=!q}else if(ch===sep&&!q){o.push(c);c=''}else c+=ch}o.push(c);return o});
+}
+function acharDep(v){
+  const n=norm(v).replace(/^deposito\s*(de|da|do|dos|das)?\s*/,'').trim();if(!n)return null;
+  const d=deps.find(d=>{const x=norm(d.nome).replace(/^deposito\s*/,'');return x===n||x.startsWith(n)||n.startsWith(x)});
+  return d?d.id:undefined;
+}
+function analisar(rows){
+  rows=rows.map(r=>r.map(c=>String(c??'').trim())).filter(r=>r.some(c=>c));
+  if(!rows.length)return [];
+  const h=rows[0].map(norm);let ci={nome:-1,dep:-1,bloco:-1,prat:-1};
+  h.forEach((c,k)=>{if(ci.dep<0&&/deposito/.test(c))ci.dep=k;else if(ci.bloco<0&&/bloco/.test(c))ci.bloco=k;else if(ci.prat<0&&/prat/.test(c))ci.prat=k;else if(ci.nome<0&&/(item|nome|descri|material|produto)/.test(c))ci.nome=k});
+  if(ci.bloco>=0&&ci.prat>=0){if(ci.nome<0)ci.nome=0;rows=rows.slice(1)}
+  else ci=rows[0].length>=4?{nome:0,dep:1,bloco:2,prat:3}:{nome:0,dep:-1,bloco:1,prat:2};
+  const vistos=[],out=[];
+  rows.forEach(r=>{
+    const it={nome:(r[ci.nome]||'').slice(0,120),bloco:(r[ci.bloco]||'').toUpperCase().slice(0,20),prateleira:(r[ci.prat]||'').toUpperCase().slice(0,20)};
+    const dv=ci.dep>=0?r[ci.dep]||'':'';let dep=dv?acharDep(dv):null;
+    if(dep===null&&filtro!=='todos')dep=filtro;
+    it.dep=dep||'';it.depTxt=dep?depNome(dep).replace('Depósito ',''):dv;
+    if(!it.nome||!it.bloco||!it.prateleira){it.st='erro';it.msg='Falta '+[!it.nome&&'nome',!it.bloco&&'bloco',!it.prateleira&&'prateleira'].filter(Boolean).join(', ')}
+    else if(dep===undefined){it.st='erro';it.msg='Depósito “'+dv+'” não existe'}
+    else if(!dep){it.st='erro';it.msg='Falta depósito'}
+    else if(itens.some(i=>chave(i)===chave(it)&&mesmoLocal(i,it))){it.st='dupl';it.msg='Duplicado: já cadastrado neste local'}
+    else if(vistos.some(v=>chave(v)===chave(it)&&mesmoLocal(v,it))){it.st='dupl';it.msg='Duplicado: repetido na planilha'}
+    else{const o=itens.filter(i=>chave(i)===chave(it)).length+vistos.filter(v=>chave(v)===chave(it)).length;
+      it.st=o?'warn':'ok';it.msg=o?`Novo local (já existe em ${o} ${o===1?'outro':'outros'})`:'Novo';vistos.push(it)}
+    out.push(it);
+  });
+  return out;
+}
+$('arq').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $('impPrev').innerHTML='';$('impResumo').innerHTML='';$('impOk').classList.add('hidden');
+  const nt=(t,err)=>{$('noteImp').textContent=t;$('noteImp').className='note'+(err?' err':'')};
+  let rows=[];
+  try{
+    if(/\.csv$/i.test(f.name)){let t=await f.text();if(t.includes('\uFFFD')){try{t=new TextDecoder('windows-1252').decode(await f.arrayBuffer())}catch{}}rows=lerCSV(t)}
+    else{if(!window.XLSX)return nt('O leitor de Excel não carregou. Recarregue a página ou salve a planilha como CSV.',true);
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}
+  }catch{return nt('Não consegui ler este arquivo. Confira se é uma planilha do Excel ou CSV.',true)}
+  preImp=analisar(rows);
+  if(!preImp.length)return nt('A planilha está vazia.',true);
+  const c=k=>preImp.filter(i=>i.st===k).length,novos=c('ok')+c('warn');
+  nt(`${preImp.length} linhas lidas de “${f.name}”.`);
+  $('impResumo').innerHTML=`<div class="resumo"><span class="st ok">${c('ok')} novos</span>${c('warn')?`<span class="st warn">${c('warn')} em mais de um local</span>`:''}${c('dupl')?`<span class="st dupl">${c('dupl')} duplicados (serão ignorados)</span>`:''}${c('erro')?`<span class="st dupl">${c('erro')} com erro (serão ignorados)</span>`:''}</div>`
+    +(c('dupl')?`<div class="dup bad" style="margin-top:10px"><b>Itens duplicados encontrados</b>${c('dupl')===1?'1 linha repete':c('dupl')+' linhas repetem'} um item no mesmo depósito, bloco e prateleira (já cadastrado ou repetido na planilha). ${c('dupl')===1?'Ela não será importada':'Elas não serão importadas'}.</div>`:'');
+  const cls={ok:'ok',warn:'warn',dupl:'dupl',erro:'dupl'};
+  $('impPrev').innerHTML=`<table><thead><tr><th>Item</th><th>Situação</th><th>Depósito</th><th>Bloco</th><th>Prat.</th></tr></thead><tbody>${preImp.map(i=>`<tr><td>${esc(i.nome)}</td><td><span class="st ${cls[i.st]}">${esc(i.msg)}</span></td><td>${esc(i.depTxt)}</td><td>${esc(i.bloco)}</td><td>${esc(i.prateleira)}</td></tr>`).join('')}</tbody></table>`;
+  $('impOk').textContent=`Importar ${novos} ${novos===1?'item':'itens'}`;$('impOk').classList.toggle('hidden',!novos);
+});
+$('impOk').addEventListener('click',async()=>{
+  const novos=preImp.filter(i=>i.st==='ok'||i.st==='warn'),btn=$('impOk');btn.disabled=true;
+  try{
+    const agora=Date.now();
+    for(let k=0;k<novos.length;k+=400){
+      const b=writeBatch(db);
+      novos.slice(k,k+400).forEach((i,j)=>b.set(doc(collection(db,'itens')),{nome:i.nome,dep:i.dep,bloco:i.bloco,prateleira:i.prateleira,criado:agora+k+j,por:logado}));
+      await b.commit();$('noteImp').textContent=`Importando… ${Math.min(k+400,novos.length)} de ${novos.length}`;
+    }
+  }catch(err){btn.disabled=false;$('noteImp').textContent=erroFb(err);$('noteImp').className='note err';return}
+  btn.disabled=false;
+  const ign=preImp.length-novos.length;preImp=[];fechar('ovImp');
+  note(`${novos.length} ${novos.length===1?'item importado':'itens importados'}.${ign?` ${ign} ${ign===1?'linha ignorada':'linhas ignoradas'} (duplicadas ou com erro).`:''}`);
+});
+
+// ---------- PDF ----------
+$('pdf').addEventListener('click',async()=>{
+  if(!window.jspdf)return note('O gerador de PDF não carregou. Recarregue a página.',true);
+  const l=visiveis();if(!l.length)return note('Não há itens para exportar.',true);
+  const {jsPDF}=window.jspdf,p=new jsPDF({unit:'mm',format:'a4'});
+  const titulo=filtro==='todos'?'Lista geral de itens':depNome(filtro);
+  p.setFont('helvetica','bold');p.setFontSize(18);p.text(titulo,14,18);
+  p.setFont('helvetica','normal');p.setFontSize(10);p.setTextColor(100);
+  p.text(`Gerado em ${new Date().toLocaleDateString('pt-BR')}  ·  ${l.length} itens`,14,25);
+  p.setDrawColor(226,83,31);p.setLineWidth(.8);p.line(14,28,196,28);
+  const est={theme:'grid',styles:{font:'helvetica',fontSize:10.5,cellPadding:2.6,lineColor:[210,214,208],lineWidth:.2,textColor:[20,25,22]},headStyles:{fillColor:[21,25,22],textColor:255},alternateRowStyles:{fillColor:[245,246,243]},columnStyles:{1:{cellWidth:26,halign:'center'},2:{cellWidth:30,halign:'center'}},margin:{left:14,right:14}};
+  const g={};l.forEach(i=>(g[i.dep]=g[i.dep]||[]).push(i));let y=36;
+  Object.keys(g).forEach(d=>{if(y>265){p.addPage();y=18}
+    p.setFont('helvetica','bold');p.setFontSize(12.5);p.setTextColor(226,83,31);p.text(depNome(d),14,y);
+    p.autoTable({...est,startY:y+2.5,head:[['Item','Bloco','Prateleira']],body:g[d].map(i=>[i.nome,i.bloco,i.prateleira])});y=p.lastAutoTable.finalY+10});
+  const n=p.getNumberOfPages();for(let k=1;k<=n;k++){p.setPage(k);p.setFont('helvetica','normal');p.setFontSize(9);p.setTextColor(130);p.text(`Página ${k} de ${n}`,196,290,{align:'right'})}
+  p.save(titulo.replace(/\s+/g,'-')+'.pdf');note('PDF gerado.');
+});
+
+// ---------- EXPORTAR EXCEL ----------
+$('xls').addEventListener('click',()=>{
+  const l=visiveis();if(!l.length)return note('Não há itens para exportar.',true);
+  const linhas=[['Nome do item','Depósito','Bloco','Prateleira'],...l.map(i=>[i.nome,depNome(i.dep).replace('Depósito ',''),i.bloco,i.prateleira])];
+  const nome=filtro==='todos'?'itens-todos-depositos':'itens-'+norm(depNome(filtro)).replace(/[^a-z0-9]+/g,'-');
+  try{
+    if(window.XLSX){const ws=XLSX.utils.aoa_to_sheet(linhas);ws['!cols']=[{wch:44},{wch:14},{wch:8},{wch:11}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Itens');
+      salvarArquivo(nome+'.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));}
+    else salvarArquivo(nome+'.csv',new Blob(['\uFEFF'+linhas.map(r=>r.map(c=>/[;"\n]/.test(c)?'"'+String(c).replace(/"/g,'""')+'"':c).join(';')).join('\r\n')],{type:'text/csv'}));
+    note('Planilha baixada. Confira na pasta Downloads.');
+  }catch(err){note(msgDl(err),true)}
+});
+
+// ---------- QR CODE ----------
+const linkQR=()=>location.origin+location.pathname+(filtro==='todos'?'':'?dep='+encodeURIComponent(filtro));
+function desenharQR(cv,txt){
+  const q=qrcode(0,'M');q.addData(txt);q.make();
+  const n=q.getModuleCount(),s=Math.floor(cv.width/(n+8)),o=Math.floor((cv.width-s*n)/2),c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(o+k*s,o+r*s,s,s);
+}
+$('qrBtn').addEventListener('click',()=>{
+  if(!window.qrcode)return note('O gerador de QR code não carregou. Recarregue a página.',true);
+  desenharQR($('qrCv'),linkQR());
+  $('tQr').textContent=filtro==='todos'?'QR code geral':'QR code · '+depNome(filtro);
+  $('qrTxt').textContent=filtro==='todos'?'Abre a página inicial com todos os depósitos.':'Quem ler este QR code cai direto na lista deste depósito.';
+  $('qrLink').textContent=linkQR();abrir('ovQr','qrPdf');
+});
+$('qrPdf').addEventListener('click',()=>{
+  if(!window.jspdf)return;
+  const {jsPDF}=window.jspdf,p=new jsPDF({unit:'mm',format:'a4'}),t=filtro==='todos'?'Localizador de Itens':depNome(filtro);
+  p.setFillColor(21,25,22);p.rect(0,0,210,52,'F');p.setTextColor(255);p.setFont('helvetica','bold');p.setFontSize(30);p.text(t,105,26,{align:'center',maxWidth:190});
+  p.setFont('helvetica','normal');p.setFontSize(14);p.text('Onde está o item?',105,40,{align:'center'});
+  p.addImage($('qrCv').toDataURL('image/png'),'PNG',40,70,130,130);p.setDrawColor(226,83,31);p.setLineWidth(2);p.line(40,210,170,210);
+  p.setTextColor(20);p.setFont('helvetica','bold');p.setFontSize(20);p.text('Aponte a câmera do celular',105,222,{align:'center'});
+  p.setFont('helvetica','normal');p.setFontSize(14);p.setTextColor(80);p.text('Digite o nome do item e veja o bloco e a prateleira.',105,232,{align:'center'});
+  p.setFontSize(10);p.text(linkQR(),105,280,{align:'center',maxWidth:180});
+  p.save('Cartaz-QR-'+t.replace(/\s+/g,'-')+'.pdf');
+});
+
+// ---------- DADOS ----------
+onSnapshot(collection(db,'itens'),snap=>{
+  itens=snap.docs.map(d=>({id:d.id,...d.data()}));carregado=true;render();
+},()=>{$('noteHome').textContent='Não foi possível carregar os itens. Verifique a internet e recarregue.';$('noteHome').className='note err'});
+
+// Abre direto no depósito quando vem do QR code (?dep=mec)
+const depURL=new URLSearchParams(location.search).get('dep');
+if(depURL&&deps.some(d=>d.id===depURL))irLista(depURL);else irHome();
+</script>
+</body>
+</html>
