@@ -26,14 +26,21 @@ service cloud.firestore {
       return autorizado() && senhaCriada();
     }
 
-    // Entrada/saída feita por qualquer pessoa (sem login):
-    // só pode mudar a quantidade do item, e junto precisa gravar o registro
-    // correspondente em "movimentos" (mesmo item, mesma quantidade, mesmo saldo).
+    // Item marcado com controle de estoque (itens antigos com quantidade também contam)
+    function controlado(d) {
+      return d.get('controla', null) == true
+        || (d.get('controla', null) == null && d.get('qtd', null) != null);
+    }
+
+    // Retirada/entrada feita por qualquer pessoa (sem login):
+    // só em item com controle de estoque, só pode mudar a quantidade, e junto
+    // precisa gravar o registro em "movimentos" (mesmo item, quantidade e saldo).
     function movimentoNoItem(id) {
       let novo = request.resource.data;
       let antQ = resource.data.get('qtd', 0);
       let m = getAfter(/databases/$(database)/documents/movimentos/$(novo.ultMov)).data;
-      return novo.diff(resource.data).affectedKeys().hasOnly(['qtd', 'ultMov', 'movEm'])
+      return controlado(resource.data)
+        && novo.diff(resource.data).affectedKeys().hasOnly(['qtd', 'ultMov', 'movEm'])
         && novo.qtd is number && novo.qtd >= 0
         && !exists(/databases/$(database)/documents/movimentos/$(novo.ultMov))
         && m.item == id
@@ -42,22 +49,26 @@ service cloud.firestore {
           || (m.tipo == 'saida' && math.abs(novo.qtd - (antQ - m.qtd)) < 0.001));
     }
 
-    // Registro de entrada/saída feito por qualquer pessoa, sempre ligado
+    // Registro de retirada/entrada feito por qualquer pessoa, sempre ligado
     // à mudança de quantidade do item na mesma gravação.
+    // Retirada exige nome, aplicação e linha.
     function movimentoPublico(mid) {
       let d = request.resource.data;
       let it = getAfter(/databases/$(database)/documents/itens/$(d.item)).data;
-      return d.keys().hasOnly(['item', 'nomeItem', 'dep', 'tipo', 'qtd', 'saldo', 'nome', 'obs', 'em', 'un'])
+      return d.keys().hasOnly(['item', 'nomeItem', 'dep', 'tipo', 'qtd', 'saldo', 'nome', 'obs', 'em', 'un', 'aplicacao', 'linha'])
         && d.tipo in ['entrada', 'saida']
         && d.qtd is number && d.qtd > 0 && d.qtd <= 100000
         && d.nome is string && d.nome.size() >= 2 && d.nome.size() <= 60
         && d.obs is string && d.obs.size() <= 200
+        && d.get('aplicacao', '') is string && d.get('aplicacao', '').size() <= 80
+        && d.get('linha', '') is string && d.get('linha', '').size() <= 80
+        && (d.tipo == 'entrada' || (d.get('aplicacao', '').size() >= 2 && d.get('linha', '').size() >= 1))
         && it.ultMov == mid
         && it.qtd == d.saldo;
     }
 
     // Itens: todo mundo consulta. Cadastrar, editar e excluir: só os usuários autorizados.
-    // Qualquer pessoa pode dar entrada/saída (só a quantidade muda).
+    // Qualquer pessoa pode registrar retirada/entrada nos itens com controle (só a quantidade muda).
     match /itens/{id} {
       allow read: if true;
       allow create, delete: if admin();

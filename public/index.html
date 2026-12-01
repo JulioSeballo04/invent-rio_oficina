@@ -265,6 +265,20 @@ ul>li{cursor:pointer}
  .qt strong{font-size:19px}
  .tg{gap:4px}
 }
+
+/* controle de estoque: seleção */
+.chk{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border:1.5px solid var(--line);border-radius:5px;font:600 15px Barlow,sans-serif;color:var(--ink);cursor:pointer;background:var(--bg)}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--acc);flex:none}
+.chk:has(input:checked){border-color:var(--acc);background:var(--card)}
+.selrow{display:flex;align-items:center;gap:12px;padding:9px 10px;border-top:1px dashed var(--line);cursor:pointer;margin:0;font-weight:400;color:var(--ink)}
+.selrow:first-child{border-top:0}
+.selrow input{width:20px;height:20px;min-height:0;accent-color:var(--acc);flex:none}
+.selrow .nm{font-size:16px}
+.selrow .q{margin-left:auto;font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mut);white-space:nowrap}
+.semctrl{padding:12px 14px;border:2px dashed var(--line);border-radius:4px;color:var(--mut);margin:14px 0}
+.hdest{display:block;font-size:13px;color:var(--ink)}
+.hdest i{font-style:normal;color:var(--mut)}
+@media(max-width:600px){.dlg #boxDest{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -316,6 +330,9 @@ ul>li{cursor:pointer}
             <hr>
             <button role="menuitem" id="repBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>Possíveis repetições<span class="badge hidden" id="repN"></span></button>
             <button role="menuitem" id="imp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Importar planilha</button>
+            <div class="so-log hidden" id="admAcoes"><hr>
+            <button role="menuitem" id="selCtrl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Itens com controle de estoque</button>
+            </div>
             <div class="so-log hidden" id="depAcoes"><hr>
             <button role="menuitem" id="depEdit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Editar depósito</button>
             <button role="menuitem" id="depDel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Excluir depósito</button>
@@ -373,12 +390,15 @@ ul>li{cursor:pointer}
         <div><label for="bloco">Bloco</label><input id="bloco" required maxlength="20" placeholder="A"></div>
         <div><label for="prat">Prateleira</label><input id="prat" required maxlength="20" placeholder="3"></div>
       </div>
+      <label class="chk" for="fCtrl"><input type="checkbox" id="fCtrl"> Controlar estoque deste item</label>
+      <div id="ctrlBox" style="display:grid;gap:12px">
       <div class="row3">
         <div><label for="fQtd">Quantidade</label><input id="fQtd" inputmode="decimal" placeholder="—"></div>
         <div><label for="fMin">Estoque mín.</label><input id="fMin" inputmode="decimal" placeholder="—"></div>
         <div><label for="fUn">Unidade</label><select id="fUn"></select></div>
       </div>
-      <div class="hint" id="hintQtd">Deixe a quantidade em branco se não quiser controlar o estoque deste item.</div>
+      <div class="hint" id="hintQtd"></div>
+      </div>
       <div id="dupBox" class="dup hidden" role="status"></div>
       <div class="note" id="noteItem" style="margin:0"></div>
       <div class="btns"><button type="button" class="sec" data-close>Cancelar</button><button class="pri" id="salvar">Salvar</button></div>
@@ -391,22 +411,41 @@ ul>li{cursor:pointer}
   <div class="dlg wide">
     <div class="fh"><div><h2 id="tFicha"></h2><div class="flocal" id="fLocal"></div></div><button type="button" class="fx" data-close aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="saldo" id="fSaldo"></div>
+    <div class="semctrl hidden" id="fSemCtrl"></div>
     <form id="fMov" novalidate style="display:grid;gap:12px">
       <div class="seg" role="radiogroup" aria-label="Tipo de movimento">
-        <label><input type="radio" name="tipo" value="saida" checked><span>− Saída</span></label>
+        <label><input type="radio" name="tipo" value="saida" checked><span>− Retirada</span></label>
         <label><input type="radio" name="tipo" value="entrada"><span>+ Entrada</span></label>
       </div>
       <div class="row">
         <div><label for="mQtd">Quantidade</label><div class="step"><button type="button" data-s="-1" aria-label="Diminuir">−</button><input id="mQtd" inputmode="decimal" value="1"><button type="button" data-s="1" aria-label="Aumentar">+</button></div></div>
         <div><label for="mNome">Seu nome</label><input id="mNome" maxlength="60" autocomplete="name" placeholder="Nome e sobrenome"></div>
       </div>
-      <div><label for="mObs">Observação (opcional)</label><input id="mObs" maxlength="200" placeholder="Ex.: OS 1234, máquina 5"></div>
+      <div class="row" id="boxDest">
+        <div><label for="mAplic">Aplicação</label><input id="mAplic" maxlength="80" list="dlAplic" autocomplete="off" placeholder="Ex.: troca do rolamento da bomba"></div>
+        <div><label for="mLinha">Linha</label><input id="mLinha" maxlength="80" list="dlLinha" autocomplete="off" placeholder="Ex.: Linha 3"></div>
+      </div>
+      <datalist id="dlAplic"></datalist><datalist id="dlLinha"></datalist>
+      <div id="boxObs" class="hidden"><label for="mObs">Observação (opcional)</label><input id="mObs" maxlength="200" placeholder="Ex.: NF 1234, fornecedor"></div>
       <div class="note" id="noteMov" style="margin:0"></div>
       <div class="btns" style="margin:0"><button class="pri" id="btnMov" style="flex:1">Registrar saída</button></div>
     </form>
-    <div class="sec-t">Histórico</div>
-    <div class="hist" id="fHist"></div>
+    <div id="boxHist"><div class="sec-t">Histórico</div>
+    <div class="hist" id="fHist"></div></div>
     <div class="btns hidden" id="fAdm" style="margin-top:14px"><button type="button" class="sec" id="fEdit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg> Editar item</button><button type="button" class="sec" id="fDel" style="color:var(--err)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg> Excluir item</button></div>
+  </div>
+</div>
+
+<!-- Escolher itens com controle de estoque -->
+<div class="ov hidden" id="ovSel" role="dialog" aria-modal="true" aria-labelledby="tSel">
+  <div class="dlg wide">
+    <h2 id="tSel">Itens com controle de estoque</h2>
+    <p class="sub">Marque os itens que terão quantidade, estoque mínimo e registro de retiradas.</p>
+    <div class="searchbox" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="qSel" type="search" placeholder="Filtrar itens" autocomplete="off" aria-label="Filtrar itens"></div>
+    <div class="acts" style="margin-top:10px"><button type="button" class="sec" id="selTodos">Marcar todos</button><button type="button" class="sec" id="selNenhum">Desmarcar todos</button><span class="count" id="selCount" style="margin:0 0 0 auto"></span></div>
+    <div class="scroll" id="selLista" style="max-height:48vh;border:1.5px solid var(--line);border-radius:4px"></div>
+    <div class="note" id="noteSel"></div>
+    <div class="btns"><button type="button" class="sec" data-close>Cancelar</button><button class="pri" id="selOk">Salvar</button></div>
   </div>
 </div>
 
@@ -486,7 +525,9 @@ ul>li{cursor:pointer}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, runTransaction, query, where, getDocs, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig, USUARIOS, DOMINIO, DEPOSITOS } from "./config.js";
+import * as CFG from "./config.js";
+const { firebaseConfig, USUARIOS, DOMINIO, DEPOSITOS } = CFG;
+const LINHAS = Array.isArray(CFG.LINHAS) ? CFG.LINHAS : [];
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
@@ -578,7 +619,7 @@ const LOCK='<span class="lock" aria-hidden="true"><svg width="13" height="13" vi
 const I_EDIT='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 const I_DEL='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 const I_MOV='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>';
-const botoes=i=>`<div class="ic"><button data-a="mov" title="Entrada / saída" aria-label="Entrada ou saída de ${esc(i.nome)}">${I_MOV}</button>${logado?`<button data-a="edit" title="Editar" aria-label="Editar ${esc(i.nome)}">${I_EDIT}</button><button data-a="del" title="Excluir" aria-label="Excluir ${esc(i.nome)}">${I_DEL}</button>`:''}</div>`;
+const botoes=i=>`<div class="ic">${temEst(i)?`<button data-a="mov" title="Retirada / entrada" aria-label="Retirada ou entrada de ${esc(i.nome)}">${I_MOV}</button>`:''}${logado?`<button data-a="edit" title="Editar" aria-label="Editar ${esc(i.nome)}">${I_EDIT}</button><button data-a="del" title="Excluir" aria-label="Excluir ${esc(i.nome)}">${I_DEL}</button>`:''}</div>`;
 const nb=()=>'';
 const sigla=id=>{const d=deps.find(x=>x.id===id);if(/^[a-z]{3}$/.test(id))return id.toUpperCase();return norm(curto(d?d.nome:id)).replace(/[^a-z0-9]/g,'').slice(0,3).toUpperCase()||'DEP'};
 const codigo=i=>`${sigla(i.dep)}-${String(i.bloco).toUpperCase()}-${String(i.prateleira).toUpperCase()}`;
@@ -586,7 +627,7 @@ const codigo=i=>`${sigla(i.dep)}-${String(i.bloco).toUpperCase()}-${String(i.pra
 const UNIDADES=['un','pç','par','jg','kit','cx','pct','rolo','m','kg','L'];
 const arred=n=>Math.round(n*1000)/1000;
 const num=v=>{const t=String(v??'').trim().replace(/\s/g,'').replace(',','.');if(!t)return null;const n=Number(t);return Number.isFinite(n)?arred(n):NaN};
-const temEst=i=>typeof i.qtd==='number'||typeof i.min==='number';
+const temEst=i=>i.controla===true||(i.controla!==false&&(typeof i.qtd==='number'||typeof i.min==='number'));
 const qtdDe=i=>typeof i.qtd==='number'?i.qtd:0;
 const baixo=i=>typeof i.min==='number'&&i.min>0&&qtdDe(i)<=i.min;
 const zerado=i=>temEst(i)&&qtdDe(i)<=0;
@@ -630,6 +671,7 @@ function ligarMenu(btn,menu){
   $(menu).addEventListener('click',e=>{if(e.target.closest('button'))fecharMenus()});
 }
 ligarMenu('mais','maisMenu');
+$('mais').addEventListener('click',()=>$('admAcoes').classList.toggle('hidden',!logado),true);
 $('mais').addEventListener('click',()=>$('depAcoes').classList.toggle('hidden',!logado||geral()),true);ligarMenu('userBtn','userMenu');
 document.addEventListener('click',e=>{if(!e.target.closest('.mwrap'))fecharMenus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharMenus()});
@@ -773,12 +815,16 @@ $('fSenha').addEventListener('submit',async e=>{
 function montarSelectDep(){const v=$('dep').value;$('dep').innerHTML=deps.map(d=>`<option value="${esc(d.id)}">${esc(d.nome)}</option>`).join('');if(deps.some(d=>d.id===v))$('dep').value=v}
 montarSelectDep();
 $('fUn').innerHTML=UNIDADES.map(u=>`<option>${u}</option>`).join('');
-function formItem(item){
+function mostrarCtrl(){$('ctrlBox').classList.toggle('hidden',!$('fCtrl').checked)}
+$('fCtrl').addEventListener('change',mostrarCtrl);
+function formItem(item,ativar){
   editId=item?item.id:null;$('tItem').textContent=item?'Editar item':'Novo item';
+  $('fCtrl').checked=!!ativar||(item?temEst(item):false);
   $('fQtd').value=item&&typeof item.qtd==='number'?fmtQ(item.qtd).replace(/\./g,''):'';
   $('fMin').value=item&&typeof item.min==='number'?fmtQ(item.min).replace(/\./g,''):'';
   const u=item?.un||'un';if(!UNIDADES.includes(u))$('fUn').insertAdjacentHTML('beforeend',`<option>${esc(u)}</option>`);$('fUn').value=u;
-  $('hintQtd').textContent=item&&typeof item.qtd==='number'?'Mudar a quantidade aqui registra um AJUSTE no histórico. Para o dia a dia, use Entrada/Saída na ficha do item.':'Deixe a quantidade em branco se não quiser controlar o estoque deste item.';
+  $('hintQtd').textContent=item&&typeof item.qtd==='number'?'Mudar a quantidade aqui registra um AJUSTE no histórico. Para o dia a dia, use Retirada/Entrada na ficha do item.':'Quantidade em branco começa em zero.';
+  mostrarCtrl();
   $('noteItem').textContent='';
   $('nome').value=item?.nome||'';$('dep').value=item?.dep||(!geral()?filtro:deps[0]?.id||'');
   $('bloco').value=item?.bloco||'';$('prat').value=item?.prateleira||'';checarDup();abrir('ovItem','nome');
@@ -854,7 +900,9 @@ $('fItem').addEventListener('submit',async e=>{
   const d={nome:$('nome').value.trim(),dep:$('dep').value,bloco:$('bloco').value.trim().toUpperCase(),prateleira:$('prat').value.trim().toUpperCase(),un:$('fUn').value||'un'};
   if(!d.nome||!d.bloco||!d.prateleira)return;
   const ni=(t)=>{$('noteItem').textContent=t;$('noteItem').className='note err'};
-  const qv=num($('fQtd').value),mv=num($('fMin').value);
+  const ctrl=$('fCtrl').checked;d.controla=ctrl;
+  let qv=ctrl?num($('fQtd').value):null;const mv=ctrl?num($('fMin').value):null;
+  if(ctrl&&qv===null)qv=0;
   if(Number.isNaN(qv)||(qv!==null&&qv<0))return ni('Quantidade inválida. Use só números (ex.: 12 ou 2,5).');
   if(Number.isNaN(mv)||(mv!==null&&mv<0))return ni('Estoque mínimo inválido. Use só números.');
   const c=checarDup();if(c.exato)return;
@@ -865,9 +913,10 @@ $('fItem').addEventListener('submit',async e=>{
     const mov=(itemId,q,saldo,obs)=>{const r=doc(collection(db,'movimentos'));b.set(r,{item:itemId,nomeItem:d.nome,dep:d.dep,tipo:'ajuste',qtd:q,saldo,nome:logado,obs,em:agora,un:d.un});return r.id};
     if(editId){
       const ant=itens.find(i=>i.id===editId)||{},antQ=typeof ant.qtd==='number'?ant.qtd:null;
-      const upd={...d,atualizado:agora,por:logado,min:mv===null?deleteField():mv};
-      if(qv===null&&antQ!==null)upd.qtd=deleteField();
-      else if(qv!==null&&qv!==antQ){upd.qtd=qv;upd.ultMov=mov(editId,arred(Math.abs(qv-(antQ||0))),qv,'Ajuste no cadastro')}
+      const upd={...d,atualizado:agora,por:logado};
+      if(ctrl)upd.min=mv===null?deleteField():mv;
+      if(ctrl&&qv!==antQ&&antQ===null&&qv===0)upd.qtd=0;
+      else if(ctrl&&qv!==antQ){upd.qtd=qv;upd.ultMov=mov(editId,arred(Math.abs(qv-(antQ||0))),qv,'Ajuste no cadastro')}
       b.update(doc(db,'itens',editId),upd);await b.commit();note(`“${d.nome}” atualizado.`+aviso);
     }else{
       const ref=doc(collection(db,'itens')),novo={...d,criado:agora,por:logado};
@@ -880,25 +929,74 @@ $('fItem').addEventListener('submit',async e=>{
   $('salvar').disabled=false;
 });
 
+// ---------- ESCOLHER ITENS COM CONTROLE DE ESTOQUE ----------
+let selEstado=new Map();
+const nsel=(t,err)=>{$('noteSel').textContent=t||'';$('noteSel').className='note'+(err?' err':'')};
+function selVisiveis(){const q=norm($('qSel').value.trim()),t=q?q.split(/\s+/):[];
+  return itens.filter(i=>(geral()||i.dep===filtro)&&t.every(x=>norm(i.nome+' '+depNome(i.dep)+' '+codigo(i)).includes(x)))
+    .sort((a,b)=>deps.findIndex(d=>d.id===a.dep)-deps.findIndex(d=>d.id===b.dep)||cmp(a.nome,b.nome))}
+function renderSel(){
+  const l=selVisiveis();
+  $('selLista').innerHTML=l.length?l.map(i=>`<label class="selrow"><input type="checkbox" data-id="${esc(i.id)}"${selEstado.get(i.id)?' checked':''}><div><div class="nm">${esc(i.nome)}</div><div class="cod">${esc(codigo(i))}</div></div><span class="q">${temEst(i)?fmtQ(qtdDe(i))+' '+esc(unDe(i)):''}</span></label>`).join(''):'<div class="empty" style="border:0">Nenhum item.</div>';
+  const n=itens.filter(i=>(geral()||i.dep===filtro)&&selEstado.get(i.id)).length;$('selCount').textContent=`${n} ${n===1?'item marcado':'itens marcados'}`;
+}
+$('selCtrl').addEventListener('click',()=>exigirLogin(()=>{
+  selEstado=new Map(itens.map(i=>[i.id,temEst(i)]));$('qSel').value='';nsel('');
+  $('tSel').textContent='Itens com controle de estoque'+(geral()?'':' · '+curto(depNome(filtro)));renderSel();abrir('ovSel','qSel');
+},'Para escolher os itens com controle de estoque, entre com usuário e senha.'));
+$('qSel').addEventListener('input',renderSel);
+$('selLista').addEventListener('change',e=>{const c=e.target.closest('input[data-id]');if(!c)return;selEstado.set(c.dataset.id,c.checked);renderSel()});
+$('selTodos').addEventListener('click',()=>{selVisiveis().forEach(i=>selEstado.set(i.id,true));renderSel()});
+$('selNenhum').addEventListener('click',()=>{selVisiveis().forEach(i=>selEstado.set(i.id,false));renderSel()});
+$('selOk').addEventListener('click',async()=>{
+  const mud=itens.filter(i=>selEstado.has(i.id)&&selEstado.get(i.id)!==temEst(i));
+  if(!mud.length){fechar('ovSel');return note('Nada mudou.')}
+  const btn=$('selOk');btn.disabled=true;nsel('Salvando…');
+  try{
+    for(let k=0;k<mud.length;k+=400){
+      const b=writeBatch(db);
+      mud.slice(k,k+400).forEach(i=>{const on=selEstado.get(i.id),u={controla:on,atualizado:Date.now(),por:logado};
+        if(on&&typeof i.qtd!=='number')u.qtd=0;if(on&&!i.un)u.un='un';b.update(doc(db,'itens',i.id),u)});
+      await b.commit();
+    }
+    const on=mud.filter(i=>selEstado.get(i.id)).length,off=mud.length-on;
+    fechar('ovSel');note([on&&`${on} ${on===1?'item passou':'itens passaram'} a ter controle de estoque`,off&&`${off} ${off===1?'item deixou':'itens deixaram'} de ter controle`].filter(Boolean).join('; ')+'.');
+  }catch(err){nsel(erroFb(err),true)}
+  btn.disabled=false;
+});
+
 // ---------- FICHA DO ITEM: entrada, saída e histórico ----------
 let fichaId=null;
 const nm=(t,err)=>{$('noteMov').textContent=t||'';$('noteMov').className='note'+(err?' err':'')};
 const lerNome=()=>{try{return localStorage.getItem('loc-nome')||''}catch{return ''}};
 const guardarNome=n=>{try{localStorage.setItem('loc-nome',n)}catch{}};
 function tipoMov(){return document.querySelector('#fMov input[name=tipo]:checked')?.value||'saida'}
-function atualizarBotaoMov(){$('btnMov').textContent=tipoMov()==='entrada'?'Registrar entrada':'Registrar saída'}
+function atualizarBotaoMov(){const ent=tipoMov()==='entrada';$('btnMov').textContent=ent?'Registrar entrada':'Registrar retirada';$('boxDest').classList.toggle('hidden',ent);$('boxObs').classList.toggle('hidden',!ent)}
+// sugestões de aplicação e linha (as últimas usadas neste aparelho + LINHAS do config.js)
+const lerLista=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}};
+const guardarLista=(k,v)=>{if(!v)return;try{const l=[v,...lerLista(k).filter(x=>x.toLowerCase()!==v.toLowerCase())].slice(0,25);localStorage.setItem(k,JSON.stringify(l))}catch{}};
+function montarSugestoes(){
+  $('dlAplic').innerHTML=lerLista('loc-aplic').map(v=>`<option value="${esc(v)}">`).join('');
+  const ls=[...lerLista('loc-linha'),...LINHAS.filter(x=>!lerLista('loc-linha').some(y=>y.toLowerCase()===String(x).toLowerCase()))];
+  $('dlLinha').innerHTML=ls.map(v=>`<option value="${esc(v)}">`).join('');
+}
 function atualizarFicha(){
   if(!fichaId||$('ovFicha').classList.contains('hidden'))return;
   const i=itens.find(x=>x.id===fichaId);
   if(!i){fechar('ovFicha');fichaId=null;return}
   $('tFicha').textContent=i.nome;
   $('fLocal').innerHTML=`${tags(i).replace(qtTag(i),'')}<div><div class="nm" style="font-size:15px">${esc(depNome(i.dep))}</div><div class="cod">${esc(codigo(i))}</div></div>`;
-  const cls=estCls(i);$('fSaldo').className='saldo '+cls;
+  const ctl=temEst(i);
+  $('fSaldo').classList.toggle('hidden',!ctl);$('fMov').classList.toggle('hidden',!ctl);$('boxHist').classList.toggle('hidden',!ctl);
+  $('fSemCtrl').classList.toggle('hidden',ctl);
+  $('fSemCtrl').innerHTML=ctl?'':`Este item não tem controle de estoque.${logado?' <button type="button" class="link" id="fAtivar">Ativar controle de estoque</button>':' Peça a um responsável para ativar.'}`;
+  const cls=estCls(i);$('fSaldo').className='saldo '+cls+(ctl?'':' hidden');
   $('fSaldo').innerHTML=temEst(i)
     ?`<strong>${fmtQ(qtdDe(i))}</strong><em>${esc(unDe(i))}</em>${selo(i)}<span style="flex-basis:100%">${typeof i.min==='number'?`Estoque mínimo: ${fmtQ(i.min)} ${esc(unDe(i))}`:'Sem estoque mínimo definido'}</span>`
     :`<span>Este item ainda não tem quantidade registrada. Registre uma <b>entrada</b> para começar a controlar o estoque.</span>`;
   $('fAdm').classList.toggle('hidden',!logado);
 }
+$('fSemCtrl').addEventListener('click',e=>{if(!e.target.closest('#fAtivar'))return;const it=itens.find(i=>i.id===fichaId);if(!it)return;fechar('ovFicha');exigirLogin(()=>formItem(it,true),'Para ativar o controle, entre com usuário e senha.')});
 async function carregarHist(id){
   $('fHist').innerHTML='<div class="hrow"><span></span><div style="color:var(--mut)">Carregando…</div><span></span></div>';
   try{
@@ -908,20 +1006,21 @@ async function carregarHist(id){
     $('fHist').innerHTML=l.length?l.map(m=>{
       const quando=new Date(m.em||0).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
       const qt=m.tipo==='ajuste'?'AJUSTE':(m.tipo==='saida'?'−':'+')+fmtQ(m.qtd);
-      return `<div class="hrow"><span class="ht ${esc(m.tipo)}">${qt}</span><div><b>${esc(m.nome)}</b>${m.obs?` · ${esc(m.obs)}`:''}<small>${quando}</small></div><span class="hs">saldo ${fmtQ(m.saldo)} ${esc(m.un||'')}</span></div>`;
+      const dest=m.tipo==='saida'&&(m.aplicacao||m.linha)?`<span class="hdest">${m.aplicacao?`<i>Aplicação:</i> ${esc(m.aplicacao)}`:''}${m.aplicacao&&m.linha?' · ':''}${m.linha?`<i>Linha:</i> ${esc(m.linha)}`:''}</span>`:'';
+      return `<div class="hrow"><span class="ht ${esc(m.tipo)}">${qt}</span><div><b>${esc(m.nome)}</b>${m.obs?` · ${esc(m.obs)}`:''}${dest}<small>${quando}</small></div><span class="hs">saldo ${fmtQ(m.saldo)} ${esc(m.un||'')}</span></div>`;
     }).join(''):'<div class="hrow"><span></span><div style="color:var(--mut)">Nenhuma movimentação ainda.</div><span></span></div>';
   }catch{if(fichaId===id)$('fHist').innerHTML='<div class="hrow"><span></span><div style="color:var(--err)">Não foi possível carregar o histórico.</div><span></span></div>'}
 }
 function abrirFicha(id){
   const i=itens.find(x=>x.id===id);if(!i)return;
-  fichaId=id;nm('');$('mQtd').value='1';$('mObs').value='';
+  fichaId=id;nm('');$('mQtd').value='1';$('mObs').value='';$('mAplic').value='';$('mLinha').value='';montarSugestoes();
   if(!$('mNome').value)$('mNome').value=lerNome()||logado||'';
-  const r=document.querySelector(`#fMov input[value=${temEst(i)&&qtdDe(i)>0?'saida':'entrada'}]`);if(r)r.checked=true;atualizarBotaoMov();
+  const r=document.querySelector(`#fMov input[value=${qtdDe(i)>0?'saida':'entrada'}]`);if(r)r.checked=true;atualizarBotaoMov();
   abrir('ovFicha','mQtd');atualizarFicha();carregarHist(id);
 }
 document.querySelectorAll('#fMov input[name=tipo]').forEach(r=>r.addEventListener('change',atualizarBotaoMov));
 $('fMov').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const v=num($('mQtd').value)||0;$('mQtd').value=fmtQ(Math.max(1,arred(v+Number(b.dataset.s)))).replace(/\./g,'')});
-async function movimentar(id,tipo,q,nome,obs){
+async function movimentar(id,tipo,q,nome,obs,dest){
   const itemRef=doc(db,'itens',id),movRef=doc(collection(db,'movimentos'));
   return runTransaction(db,async tx=>{
     const s=await tx.get(itemRef);
@@ -931,7 +1030,8 @@ async function movimentar(id,tipo,q,nome,obs){
     if(novo<0)throw {code:'insuf',ant,un:it.un||'un'};
     const agora=Date.now();
     tx.update(itemRef,{qtd:novo,ultMov:movRef.id,movEm:agora});
-    tx.set(movRef,{item:id,nomeItem:it.nome,dep:it.dep,tipo,qtd:q,saldo:novo,nome,obs,em:agora,un:it.un||'un'});
+    if(!(it.controla===true||(it.controla!==false&&typeof it.qtd==='number')))throw {code:'semctrl'};
+    tx.set(movRef,{item:id,nomeItem:it.nome,dep:it.dep,tipo,qtd:q,saldo:novo,nome,obs,em:agora,un:it.un||'un',...(tipo==='saida'?dest:{})});
     return novo;
   });
 }
@@ -942,15 +1042,20 @@ $('fMov').addEventListener('submit',async e=>{
   const tipo=tipoMov(),q=num($('mQtd').value),nome=$('mNome').value.trim().replace(/\s+/g,' '),obs=$('mObs').value.trim().slice(0,200);
   if(!(q>0))return nm('Digite uma quantidade maior que zero.',true);
   if(q>100000)return nm('Quantidade muito alta. Confira o número.',true);
+  if(tipo==='saida'&&q>qtdDe(i))return nm(`Saldo insuficiente: há ${fmtQ(qtdDe(i))} ${unDe(i)} em estoque.`,true);
   if(nome.length<2)return nm('Digite seu nome para registrar.',true);
+  const aplicacao=$('mAplic').value.trim().replace(/\s+/g,' ').slice(0,80),linha=$('mLinha').value.trim().replace(/\s+/g,' ').slice(0,80);
+  if(tipo==='saida'&&aplicacao.length<2){nm('Informe a aplicação (para que a peça vai ser usada).',true);return $('mAplic').focus()}
+  if(tipo==='saida'&&!linha){nm('Informe a linha onde a peça vai ser usada.',true);return $('mLinha').focus()}
   btn.disabled=true;nm('Registrando…');
   try{
-    const saldo=await movimentar(i.id,tipo,q,nome,obs);guardarNome(nome);
-    nm(`${tipo==='entrada'?'Entrada':'Saída'} de ${fmtQ(q)} ${unDe(i)} registrada. Saldo: ${fmtQ(saldo)} ${unDe(i)}.`);
+    const saldo=await movimentar(i.id,tipo,q,nome,tipo==='entrada'?obs:'',{aplicacao,linha});guardarNome(nome);
+    if(tipo==='saida'){guardarLista('loc-aplic',aplicacao);guardarLista('loc-linha',linha);montarSugestoes()}
+    nm(tipo==='entrada'?`Entrada de ${fmtQ(q)} ${unDe(i)} registrada. Saldo: ${fmtQ(saldo)} ${unDe(i)}.`:`Retirada de ${fmtQ(q)} ${unDe(i)} registrada para ${aplicacao} (${linha}). Saldo: ${fmtQ(saldo)} ${unDe(i)}.`);
     $('mQtd').value='1';$('mObs').value='';carregarHist(i.id);
   }catch(err){
     const c=err&&err.code;
-    nm(c==='insuf'?`Saldo insuficiente: há ${fmtQ(err.ant)} ${err.un} em estoque.`:c==='sumiu'?'Este item foi excluído.':c==='permission-denied'?'Não foi possível registrar (sem permissão). Avise o responsável pelo sistema.':'Não foi possível registrar. Verifique a internet e tente de novo.',true);
+    nm(c==='insuf'?`Saldo insuficiente: há ${fmtQ(err.ant)} ${err.un} em estoque.`:c==='semctrl'?'Este item não tem controle de estoque.':c==='sumiu'?'Este item foi excluído.':c==='permission-denied'?'Não foi possível registrar (sem permissão). Avise o responsável pelo sistema.':'Não foi possível registrar. Verifique a internet e tente de novo.',true);
   }
   btn.disabled=false;
 });
@@ -1108,6 +1213,7 @@ $('impOk').addEventListener('click',async()=>{
       novos.slice(k,k+200).forEach((i,j)=>{
         const ref=doc(collection(db,'itens')),d={nome:i.nome,dep:i.dep,bloco:i.bloco,prateleira:i.prateleira,un:i.un||'un',criado:agora+k+j,por:logado};
         if(typeof i.min==='number')d.min=i.min;
+        if(typeof i.qtd==='number'||typeof i.min==='number'){d.controla=true;if(typeof i.qtd!=='number')d.qtd=0}
         if(typeof i.qtd==='number'){d.qtd=i.qtd;if(i.qtd>0){const m=doc(collection(db,'movimentos'));d.ultMov=m.id;b.set(m,{item:ref.id,nomeItem:i.nome,dep:i.dep,tipo:'ajuste',qtd:i.qtd,saldo:i.qtd,nome:logado,obs:'Importação de planilha',em:agora+k+j,un:d.un})}}
         b.set(ref,d);
       });

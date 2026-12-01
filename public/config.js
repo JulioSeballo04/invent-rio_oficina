@@ -29,3 +29,8 @@ export const DEPOSITOS = [
   { id: 'ele', nome: 'Depósito Elétrica' },
   { id: 'cor', nome: 'Depósito Correias' }
 ];
+
+// 4) Linhas de produção sugeridas no campo "Linha" da retirada (opcional).
+//    Ex.: export const LINHAS = ['Linha 1', 'Linha 2', 'Conversão 3'];
+//    O campo também lembra as linhas já digitadas em cada aparelho.
+export const LINHAS = [];
