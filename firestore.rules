@@ -82,6 +82,25 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Conferência (check list): qualquer pessoa salva, informando o nome.
+    function conferenciaValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nome', 'em', 'escopo', 'itens', 'resumo'])
+        && d.nome is string && d.nome.size() >= 2 && d.nome.size() <= 60
+        && d.escopo is string && d.escopo.size() <= 300
+        && d.em is number
+        && d.itens is list && d.itens.size() >= 1 && d.itens.size() <= 2000
+        && d.resumo is map;
+    }
+
+    // Conferências: todo mundo vê; ninguém altera; só os usuários autorizados apagam.
+    match /conferencias/{c} {
+      allow read: if true;
+      allow create: if admin() || conferenciaValida();
+      allow update: if false;
+      allow delete: if admin();
+    }
+
     // Depósitos: todo mundo vê; só os usuários autorizados, com senha criada, alteram.
     match /depositos/{id} {
       allow read: if true;

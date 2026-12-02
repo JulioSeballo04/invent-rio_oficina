@@ -279,6 +279,48 @@ ul>li{cursor:pointer}
 .hdest{display:block;font-size:13px;color:var(--ink)}
 .hdest i{font-style:normal;color:var(--mut)}
 @media(max-width:600px){.dlg #boxDest{grid-template-columns:1fr}}
+
+/* filtros por bloco / prateleira */
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}
+.filtros label{margin:0;flex:1 1 130px;max-width:220px}
+.filtros select{min-height:42px;padding:6px 10px;background:var(--card);font-weight:600}
+.filtros select.on{border-color:var(--acc);color:var(--acc2)}
+.filtros .link{flex:none}
+/* conferência (check list) */
+.dlg.conf{width:min(820px,100%);display:flex;flex-direction:column;max-height:calc(100dvh - 32px);padding:16px}
+.cprog{margin:10px 0 8px}
+.bar{height:10px;border-radius:2px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .b-ok{background:#2e8b48}.bar .b-div{background:#d99a00}.bar .b-falta{background:#c0362c}
+.cres{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font:600 13px Barlow,sans-serif;color:var(--mut)}
+.cres b{font:700 16px "Barlow Condensed",sans-serif;color:var(--ink)}
+.cres .k{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:0}
+.clist{flex:1;min-height:120px;overflow:auto;border:1.5px solid var(--line);border-radius:4px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 10px;border-top:1px dashed var(--line);border-left:5px solid transparent}
+.crow:first-child{border-top:0}
+.crow .nm{font-size:16px}
+.crow.st-ok{border-left-color:#2e8b48;background:light-dark(#eef7f0,#15241a)}
+.crow.st-div{border-left-color:#d99a00;background:light-dark(#fff6df,#2a2311)}
+.crow.st-falta{border-left-color:#c0362c;background:light-dark(#fdeeec,#2b1715)}
+.ccount{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.ccount small{font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mut);white-space:nowrap}
+.ccount input{width:84px;min-height:38px;padding:4px 8px;text-align:center;font-weight:700;background:var(--card)}
+.cbtns{display:flex;gap:4px}
+.cbtns button{width:46px;min-height:42px;padding:0;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--card);color:var(--mut)}
+.cbtns button[data-c=ok][aria-pressed=true]{background:#2e8b48;border-color:#2e8b48;color:#fff}
+.cbtns button[data-c=falta][aria-pressed=true]{background:#c0362c;border-color:#c0362c;color:#fff}
+.cstat{grid-column:1/-1;font:700 11px Barlow,sans-serif;letter-spacing:.6px;text-transform:uppercase;margin-top:-4px}
+.st-div .cstat{color:light-dark(#8a5a00,#f2c46b)}
+.cfoot{border-top:1.5px solid var(--line);margin-top:10px;padding-top:10px;display:grid;gap:8px}
+.cfoot .row{align-items:end}
+.chist{display:grid;gap:8px}
+.chist .hit{padding:10px 12px;margin:0}
+@media(max-width:600px){
+ .crow{grid-template-columns:minmax(0,1fr) auto}
+ .crow .ccount{grid-column:1;grid-row:2;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+ .crow .cbtns{grid-column:2;grid-row:1/3}
+ .cfoot .row{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -321,6 +363,7 @@ ul>li{cursor:pointer}
       <div><h1 id="tLista"></h1><p class="sub" id="sLista"></p></div>
       <div class="acts">
         <button class="pri ibtn hidden" id="novo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Incluir item</button>
+        <button class="sec ibtn" id="confBtn" title="Conferência (check list)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span>Conferência</span></button>
         <div class="mwrap">
           <button class="sec ibtn" id="mais" aria-haspopup="true" aria-expanded="false" aria-label="Mais opções"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Mais</span><span class="dot hidden" id="maisDot"></span></button>
           <div class="menu hidden" id="maisMenu" role="menu">
@@ -328,6 +371,7 @@ ul>li{cursor:pointer}
             <button role="menuitem" id="xls"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>Exportar Excel</button>
             <button role="menuitem" id="qrBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>QR code do depósito</button>
             <hr>
+            <button role="menuitem" id="confHist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Conferências anteriores</button>
             <button role="menuitem" id="repBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg>Possíveis repetições<span class="badge hidden" id="repN"></span></button>
             <button role="menuitem" id="imp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Importar planilha</button>
             <div class="so-log hidden" id="admAcoes"><hr>
@@ -341,7 +385,12 @@ ul>li{cursor:pointer}
         </div>
       </div>
     </div>
-    <div class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Digite o nome do item" autocomplete="off" aria-label="Buscar item"></div>
+    <div class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Nome ou código (ex.: G-3)" autocomplete="off" aria-label="Buscar item"></div>
+    <div class="filtros">
+      <label>Bloco<select id="fbBloco" aria-label="Filtrar por bloco"></select></label>
+      <label>Prateleira<select id="fbPrat" aria-label="Filtrar por prateleira"></select></label>
+      <button type="button" class="link hidden" id="fbLimpar">Limpar filtros</button>
+    </div>
     <div class="count" id="count"></div>
     <div id="lista"></div>
     <div class="note" id="note"></div>
@@ -449,6 +498,32 @@ ul>li{cursor:pointer}
   </div>
 </div>
 
+<!-- Conferência (check list) -->
+<div class="ov hidden" id="ovConf" role="dialog" aria-modal="true" aria-labelledby="tConf">
+  <div class="dlg conf">
+    <div class="fh"><div><h2 id="tConf">Conferência</h2><div class="sub" id="cEscopo"></div></div><button type="button" class="fx" data-close aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="cprog"><div class="bar" id="cBar"></div><div class="cres" id="cRes"></div></div>
+    <div class="clist" id="cLista"></div>
+    <div class="cfoot">
+      <div class="row">
+        <div><label for="cNome">Seu nome</label><input id="cNome" maxlength="60" autocomplete="name" placeholder="Nome e sobrenome"></div>
+        <div id="cAplBox" class="hidden"><label class="chk" for="cApl" style="min-height:44px"><input type="checkbox" id="cApl"> Atualizar o estoque com as contagens</label></div>
+      </div>
+      <div class="note" id="noteConf" style="margin:0"></div>
+      <div class="btns" style="margin:0"><button type="button" class="sec" id="cRecomecar">Recomeçar</button><button type="button" class="sec hidden" id="cPdf">Baixar PDF</button><button type="button" class="pri" id="cSalvar">Finalizar conferência</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Conferências anteriores -->
+<div class="ov hidden" id="ovConfHist" role="dialog" aria-modal="true" aria-labelledby="tConfHist">
+  <div class="dlg wide">
+    <h2 id="tConfHist">Conferências anteriores</h2>
+    <div class="scroll chist" id="chLista" style="max-height:60vh"></div>
+    <div class="btns" style="margin-top:14px"><button class="sec" data-close>Fechar</button></div>
+  </div>
+</div>
+
 <!-- Importar planilha -->
 <div class="ov hidden" id="ovImp" role="dialog" aria-modal="true" aria-labelledby="tImp">
   <div class="dlg wide">
@@ -524,7 +599,7 @@ ul>li{cursor:pointer}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, runTransaction, query, where, getDocs, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, runTransaction, query, where, getDocs, deleteField, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import * as CFG from "./config.js";
 const { firebaseConfig, USUARIOS, DOMINIO, DEPOSITOS } = CFG;
 const LINHAS = Array.isArray(CFG.LINHAS) ? CFG.LINHAS : [];
@@ -600,7 +675,7 @@ function mostrarLista(id,busca){
   filtro=id;$('vHome').classList.add('hidden');$('vLista').classList.remove('hidden');
   $('tLista').textContent=id==='todos'?'Todos os itens':id==='baixo'?'Estoque baixo':depNome(id);
   $('sLista').textContent=id==='todos'?'Itens de todos os depósitos.':id==='baixo'?'Itens no estoque mínimo ou abaixo. Use para o pedido de compra.':'Busque pelo nome e veja o bloco e a prateleira.';
-  $('q').value=busca||'';note('');render();window.scrollTo(0,0);setTimeout(()=>$('q').focus(),30);
+  $('q').value=busca||'';fBloco='';fPrat='';note('');render();window.scrollTo(0,0);setTimeout(()=>$('q').focus(),30);
 }
 $('deps').addEventListener('click',e=>{
   const ed=e.target.closest('.depEd');if(ed){const d=deps.find(x=>x.id===ed.dataset.ed);if(d)exigirLogin(()=>formDep(d),'Para editar o depósito, entre com usuário e senha.');return}
@@ -609,10 +684,21 @@ $('voltar').addEventListener('click',irHome);
 $('baixoBox').addEventListener('click',e=>{if(e.target.closest('#btnBaixo'))irLista('baixo')});
 $('qHome').addEventListener('input',home);
 $('brand').addEventListener('click',e=>{e.preventDefault();irHome()});
-function visiveis(){return buscar($('q').value,filtro)}
+let fBloco='',fPrat='';
+const noEscopo=()=>buscar('',filtro);
+function visiveis(){return buscar($('q').value,filtro).filter(i=>(!fBloco||norm(i.bloco)===norm(fBloco))&&(!fPrat||norm(i.prateleira)===norm(fPrat)))}
+function montarFiltros(){
+  const base=noEscopo(),un=a=>[...new Map(a.map(v=>[norm(v),String(v).toUpperCase()])).values()].sort(cmp);
+  const bl=un(base.map(i=>i.bloco));if(fBloco&&!bl.some(b=>norm(b)===norm(fBloco)))fBloco='';
+  const pr=un(base.filter(i=>!fBloco||norm(i.bloco)===norm(fBloco)).map(i=>i.prateleira));if(fPrat&&!pr.some(x=>norm(x)===norm(fPrat)))fPrat='';
+  $('fbBloco').innerHTML='<option value="">Todos</option>'+bl.map(b=>`<option${norm(b)===norm(fBloco)?' selected':''}>${esc(b)}</option>`).join('');
+  $('fbPrat').innerHTML='<option value="">Todas</option>'+pr.map(b=>`<option${norm(b)===norm(fPrat)?' selected':''}>${esc(b)}</option>`).join('');
+  $('fbBloco').classList.toggle('on',!!fBloco);$('fbPrat').classList.toggle('on',!!fPrat);$('fbLimpar').classList.toggle('hidden',!fBloco&&!fPrat);
+}
+const escopoTxt=()=>[nomeLista(),fBloco&&'Bloco '+fBloco,fPrat&&'Prateleira '+fPrat,$('q').value.trim()&&'busca “'+$('q').value.trim()+'”'].filter(Boolean).join(' · ');
 function buscar(txt,onde){
   const q=norm(String(txt).trim()),t=q?q.split(/\s+/):[];
-  return itens.filter(i=>(onde==='todos'||(onde==='baixo'?baixo(i):i.dep===onde))&&t.every(x=>norm(i.nome+' '+depNome(i.dep)).includes(x)))
+  return itens.filter(i=>(onde==='todos'||(onde==='baixo'?baixo(i):i.dep===onde))&&t.every(x=>norm(i.nome+' '+depNome(i.dep)+' '+codigo(i)).includes(x)))
     .sort((a,b)=>deps.findIndex(d=>d.id===a.dep)-deps.findIndex(d=>d.id===b.dep)||cmp(a.bloco,b.bloco)||cmp(a.prateleira,b.prateleira)||cmp(a.nome,b.nome));
 }
 const LOCK='<span class="lock" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>';
@@ -652,16 +738,20 @@ function htmlBusca(l){
 function render(){
   if($('vLista').classList.contains('hidden')){home();return}
   if(typeof atualizarBotaoRep==='function')atualizarBotaoRep();
+  montarFiltros();
   const l=visiveis(),buscando=!!$('q').value.trim();
   if(!l.length){$('count').textContent='';$('lista').innerHTML=`<div class="empty">${erroCarga?esc(erroCarga):!carregado?'Carregando itens…':filtro==='baixo'&&!$('q').value.trim()?'Nenhum item com estoque baixo.':itens.length?'Nenhum item encontrado. Tente outra palavra.':'Nenhum item cadastrado.'}</div>`;atualizarFicha();return}
   atualizarFicha();
   if(buscando){const r=htmlBusca(l);$('count').textContent=r.count;$('lista').innerHTML=r.html;return}
   const qtd={};itens.forEach(i=>{const k=chave(i);qtd[k]=(qtd[k]||0)+1});
-  $('count').textContent=`${l.length} ${l.length===1?'item':'itens'}`;
+  $('count').textContent=`${l.length} ${l.length===1?'item':'itens'}${fBloco?' · Bloco '+fBloco:''}${fPrat?' · Prateleira '+fPrat:''}`;
   const g={};l.forEach(i=>(g[i.dep]=g[i.dep]||[]).push(i));
   $('lista').innerHTML=Object.keys(g).map(d=>`${geral()?`<div class="grp">${esc(depNome(d))}</div>`:''}<ul>${g[d].map(i=>`<li${nb()} data-id="${esc(i.id)}"><div><div class="nm">${esc(i.nome)}${qtd[chave(i)]>1?`<span class="multi">em ${qtd[chave(i)]} locais</span>`:''}${selo(i)}</div><div class="cod">${esc(codigo(i))}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul>`).join('');
 }
 $('q').addEventListener('input',render);
+$('fbBloco').addEventListener('change',()=>{fBloco=$('fbBloco').value;fPrat='';render()});
+$('fbPrat').addEventListener('change',()=>{fPrat=$('fbPrat').value;render()});
+$('fbLimpar').addEventListener('click',()=>{fBloco='';fPrat='';render()});
 
 // ---------- MENUS ----------
 function fecharMenus(){document.querySelectorAll('.menu').forEach(m=>m.classList.add('hidden'));document.querySelectorAll('[aria-haspopup]').forEach(b=>b.setAttribute('aria-expanded','false'))}
@@ -965,6 +1055,115 @@ $('selOk').addEventListener('click',async()=>{
   btn.disabled=false;
 });
 
+// ---------- CONFERÊNCIA (CHECK LIST) ----------
+// Para cada item: ok (encontrado), falta (não encontrado) ou pendente; nos itens com
+// controle de estoque, a quantidade contada. O rascunho fica guardado neste aparelho.
+let conf=null,confSalva=null,confConfirmarPend=false;
+const nconf=(t,err)=>{$('noteConf').textContent=t||'';$('noteConf').className='note'+(err?' err':'')};
+const confChave=()=>'loc-conf:'+[filtro,fBloco,fPrat,$('q').value.trim()].join('|');
+function confGuardar(){if(!conf)return;try{localStorage.setItem(conf.chave,JSON.stringify({em:Date.now(),st:conf.st}))}catch{}}
+function confApagar(){if(!conf)return;try{localStorage.removeItem(conf.chave)}catch{}}
+function confSit(i){const r=conf.st[i.id]||{};if(r.s==='falta')return 'falta';if(r.s!=='ok')return 'pend';
+  return temEst(i)&&typeof r.c==='number'&&Math.abs(r.c-qtdDe(i))>0.0005?'div':'ok'}
+function confResumo(){const n={ok:0,div:0,falta:0,pend:0};conf.lista.forEach(i=>n[confSit(i)]++);return n}
+function renderConfRes(){
+  const n=confResumo(),t=conf.lista.length||1,pc=k=>(n[k]/t*100).toFixed(2)+'%';
+  $('cBar').innerHTML=`<i class="b-ok" style="width:${pc('ok')}"></i><i class="b-div" style="width:${pc('div')}"></i><i class="b-falta" style="width:${pc('falta')}"></i>`;
+  $('cRes').innerHTML=`<span><b>${t-n.pend}</b> de ${conf.lista.length} conferidos</span><span><i class="k" style="background:#2e8b48"></i>OK <b>${n.ok}</b></span><span><i class="k" style="background:#d99a00"></i>Divergência <b>${n.div}</b></span><span><i class="k" style="background:#c0362c"></i>Não encontrado <b>${n.falta}</b></span><span>Pendentes <b>${n.pend}</b></span>`;
+}
+function linhaConf(i){
+  const r=conf.st[i.id]||{},sit=confSit(i),ctl=temEst(i);
+  return `<div class="crow st-${sit}" data-id="${esc(i.id)}"><div><div class="nm">${esc(i.nome)}</div><div class="cod">${esc(codigo(i))}${geral()?' · '+esc(curto(depNome(i.dep))):''}</div></div>
+    ${ctl?`<div class="ccount"><small>Sistema: ${fmtQ(qtdDe(i))} ${esc(unDe(i))}</small><input inputmode="decimal" placeholder="Contado" aria-label="Quantidade contada de ${esc(i.nome)}" value="${typeof r.c==='number'?fmtQ(r.c).replace(/\./g,''):''}"></div>`:'<span></span>'}
+    <div class="cbtns"><button type="button" data-c="ok" aria-pressed="${r.s==='ok'}" title="Encontrado" aria-label="${esc(i.nome)}: encontrado">${ICO_OK}</button><button type="button" data-c="falta" aria-pressed="${r.s==='falta'}" title="Não encontrado" aria-label="${esc(i.nome)}: não encontrado">${ICO_X}</button></div>
+    ${sit==='div'?`<div class="cstat">Divergência: contado ${fmtQ(r.c)} · sistema ${fmtQ(qtdDe(i))} (${r.c-qtdDe(i)>0?'+':''}${fmtQ(arred(r.c-qtdDe(i)))})</div>`:''}</div>`;
+}
+const ICO_OK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const ICO_X='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function renderConf(){$('cLista').innerHTML=conf.lista.map(linhaConf).join('');renderConfRes()}
+function atualizarLinhaConf(id){const i=conf.lista.find(x=>x.id===id),el=$('cLista').querySelector(`.crow[data-id="${CSS.escape(id)}"]`);if(!i||!el)return;
+  const tmp=document.createElement('div');tmp.innerHTML=linhaConf(i);el.replaceWith(tmp.firstElementChild);renderConfRes()}
+$('confBtn').addEventListener('click',()=>{
+  const l=visiveis();if(!l.length)return note('Não há itens para conferir nesta lista.',true);
+  const chave=confChave();let st={},retomou=false;
+  try{const d=JSON.parse(localStorage.getItem(chave)||'null');if(d&&d.st){st=d.st;retomou=Object.keys(d.st).some(k=>l.some(i=>i.id===k))}}catch{}
+  conf={chave,escopo:escopoTxt(),lista:l,st};confSalva=null;confConfirmarPend=false;
+  $('tConf').textContent='Conferência';$('cEscopo').textContent=conf.escopo+' · '+l.length+(l.length===1?' item':' itens');
+  if(!$('cNome').value)$('cNome').value=lerNome()||logado||'';
+  $('cAplBox').classList.toggle('hidden',!logado||!l.some(temEst));$('cApl').checked=false;
+  $('cPdf').classList.add('hidden');$('cSalvar').classList.remove('hidden');$('cRecomecar').classList.remove('hidden');
+  nconf(retomou?'Continuando a conferência guardada neste aparelho.':'Marque ✓ para cada item encontrado e ✗ para o que não achou. Nos itens com estoque, digite a quantidade contada.');
+  renderConf();abrir('ovConf','cNome');
+});
+$('cLista').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-c]');if(!b||!conf||confSalva)return;
+  const id=b.closest('.crow').dataset.id,r=conf.st[id]||{};
+  r.s=r.s===b.dataset.c?null:b.dataset.c;if(r.s==='falta')delete r.c;conf.st[id]=r;confConfirmarPend=false;confGuardar();atualizarLinhaConf(id);
+});
+$('cLista').addEventListener('change',e=>{
+  const inp=e.target.closest('.ccount input');if(!inp||!conf||confSalva)return;
+  const id=inp.closest('.crow').dataset.id,r=conf.st[id]||{},v=num(inp.value);
+  if(v===null||Number.isNaN(v)||v<0){delete r.c;if(Number.isNaN(v))nconf('Quantidade contada inválida. Use só números.',true)}else{r.c=v;r.s='ok'}
+  conf.st[id]=r;confConfirmarPend=false;confGuardar();atualizarLinhaConf(id);
+});
+$('cRecomecar').addEventListener('click',()=>{if(!conf||confSalva)return;conf.st={};confApagar();confConfirmarPend=false;nconf('Conferência recomeçada.');renderConf()});
+$('cSalvar').addEventListener('click',async()=>{
+  if(!conf||confSalva)return;
+  const nome=$('cNome').value.trim().replace(/\s+/g,' ');if(nome.length<2){nconf('Digite seu nome para finalizar.',true);return $('cNome').focus()}
+  const n=confResumo();
+  if(n.pend===conf.lista.length)return nconf('Confira pelo menos um item antes de finalizar.',true);
+  if(n.pend&&!confConfirmarPend){confConfirmarPend=true;return nconf(`Ainda há ${n.pend} ${n.pend===1?'item sem conferir':'itens sem conferir'}. Toque em Finalizar de novo para salvar assim mesmo.`,true)}
+  const btn=$('cSalvar');btn.disabled=true;nconf('Salvando…');
+  const agora=Date.now();
+  const lst=conf.lista.map(i=>{const r=conf.st[i.id]||{},o={id:i.id,nome:i.nome,codigo:codigo(i),dep:i.dep,sit:confSit(i)};if(temEst(i)){o.sistema=qtdDe(i);o.un=unDe(i);if(typeof r.c==='number')o.contado=r.c}return o});
+  const docConf={nome,em:agora,escopo:conf.escopo,itens:lst,resumo:n};
+  try{
+    const b=writeBatch(db);b.set(doc(collection(db,'conferencias')),docConf);
+    let aj=0;
+    if(logado&&$('cApl').checked){
+      lst.filter(o=>o.sit==='div').forEach(o=>{const m=doc(collection(db,'movimentos'));aj++;
+        b.update(doc(db,'itens',o.id),{qtd:o.contado,ultMov:m.id,atualizado:agora,por:logado});
+        b.set(m,{item:o.id,nomeItem:o.nome,dep:o.dep,tipo:'ajuste',qtd:arred(Math.abs(o.contado-o.sistema)),saldo:o.contado,nome:logado,obs:'Conferência de estoque',em:agora,un:o.un})});
+    }
+    await b.commit();guardarNome(nome);confApagar();confSalva=docConf;
+    nconf(`Conferência salva: ${n.ok} OK, ${n.div} com divergência, ${n.falta} não ${n.falta===1?'encontrado':'encontrados'}${n.pend?`, ${n.pend} sem conferir`:''}.${aj?` Estoque atualizado em ${aj} ${aj===1?'item':'itens'}.`:''}`);
+    btn.classList.add('hidden');$('cRecomecar').classList.add('hidden');$('cPdf').classList.remove('hidden');
+  }catch(err){nconf(err&&err.code==='permission-denied'?'Não foi possível salvar (sem permissão). Avise o responsável pelo sistema.':'Não foi possível salvar. Verifique a internet e tente de novo.',true)}
+  btn.disabled=false;
+});
+const SIT={ok:'OK',div:'DIVERGÊNCIA',falta:'NÃO ENCONTRADO',pend:'NÃO CONFERIDO'};
+function pdfConf(c){
+  if(!window.jspdf)return note('O gerador de PDF não carregou. Recarregue a página.',true);
+  const {jsPDF}=window.jspdf,p=new jsPDF({unit:'mm',format:'a4'}),r=c.resumo||{};
+  p.setFont('helvetica','bold');p.setFontSize(18);p.text('Conferência de itens',14,18);
+  p.setFont('helvetica','normal');p.setFontSize(10.5);p.setTextColor(60);
+  p.text(p.splitTextToSize(c.escopo||'',182),14,25);
+  p.text(`${new Date(c.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}  ·  Conferido por: ${c.nome}`,14,31);
+  p.text(`OK: ${r.ok||0}   Divergência: ${r.div||0}   Não encontrado: ${r.falta||0}   Não conferido: ${r.pend||0}`,14,37);
+  p.setDrawColor(...AZUL);p.setLineWidth(.8);p.line(14,40,196,40);
+  const cor={ok:[46,139,72],div:[168,111,0],falta:[192,54,44],pend:[120,120,120]};
+  p.autoTable({theme:'grid',startY:45,styles:{font:'helvetica',fontSize:10,cellPadding:2.4,lineColor:[210,214,208],lineWidth:.2,textColor:[20,25,22]},headStyles:{fillColor:[21,25,22],textColor:255},
+    columnStyles:{1:{cellWidth:28},2:{cellWidth:20,halign:'right'},3:{cellWidth:20,halign:'right'},4:{cellWidth:42,fontStyle:'bold'}},margin:{left:14,right:14},
+    head:[['Item','Endereço','Sistema','Contado','Situação']],
+    body:c.itens.map(o=>[o.nome,o.codigo,typeof o.sistema==='number'?fmtQ(o.sistema)+' '+(o.un||''):'',typeof o.contado==='number'?fmtQ(o.contado):'',SIT[o.sit]||o.sit]),
+    didParseCell:d=>{if(d.section==='body'&&d.column.index===4){const o=c.itens[d.row.index];d.cell.styles.textColor=cor[o.sit]||[20,25,22]}}});
+  let y=p.lastAutoTable.finalY+18;if(y>270){p.addPage();y=30}
+  p.setDrawColor(120);p.setLineWidth(.3);p.line(14,y,94,y);p.line(116,y,196,y);p.setFontSize(9);p.setTextColor(100);p.text('Conferido por',14,y+4);p.text('Responsável',116,y+4);
+  const n=p.getNumberOfPages();for(let k=1;k<=n;k++){p.setPage(k);p.setFontSize(9);p.setTextColor(130);p.text(`Página ${k} de ${n}`,196,290,{align:'right'})}
+  const d=new Date(c.em);p.save(`Conferencia-${d.toISOString().slice(0,10)}.pdf`);
+}
+$('cPdf').addEventListener('click',()=>{if(confSalva)pdfConf(confSalva)});
+let confHistDocs=[];
+$('confHist').addEventListener('click',async()=>{
+  $('chLista').innerHTML='<div class="empty">Carregando…</div>';abrir('ovConfHist','mais');
+  try{
+    const r=await getDocs(query(collection(db,'conferencias'),orderBy('em','desc'),limit(30)));
+    confHistDocs=r.docs.map(d=>({id:d.id,...d.data()}));
+    $('chLista').innerHTML=confHistDocs.length?confHistDocs.map((c,k)=>{const r=c.resumo||{};return `<div class="hit"><p class="frase" style="margin:0 -12px 6px;padding:8px 12px"><b>${esc(new Date(c.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</b> · ${esc(c.nome)}</p><div class="cod" style="margin-bottom:6px">${esc(c.escopo||'')}</div><div class="resumo" style="margin:0 0 6px"><span class="st ok">${r.ok||0} OK</span>${r.div?`<span class="st warn">${r.div} divergência</span>`:''}${r.falta?`<span class="st dupl">${r.falta} não encontrado</span>`:''}${r.pend?`<span class="st warn">${r.pend} não conferido</span>`:''}<button type="button" class="link" data-k="${k}" style="margin-left:auto">Baixar PDF</button></div></div>`}).join(''):'<div class="empty">Nenhuma conferência salva ainda.</div>';
+  }catch{$('chLista').innerHTML='<div class="empty">Não foi possível carregar as conferências.</div>'}
+});
+$('chLista').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pdfConf(confHistDocs[Number(b.dataset.k)])});
+
 // ---------- FICHA DO ITEM: entrada, saída e histórico ----------
 let fichaId=null;
 const nm=(t,err)=>{$('noteMov').textContent=t||'';$('noteMov').className='note'+(err?' err':'')};
@@ -1230,7 +1429,7 @@ $('pdf').addEventListener('click',async()=>{
   if(!window.jspdf)return note('O gerador de PDF não carregou. Recarregue a página.',true);
   const l=visiveis();if(!l.length)return note('Não há itens para exportar.',true);
   const {jsPDF}=window.jspdf,p=new jsPDF({unit:'mm',format:'a4'});
-  const titulo=filtro==='todos'?'Lista geral de itens':filtro==='baixo'?'Itens com estoque baixo':depNome(filtro);
+  const titulo=(filtro==='todos'?'Lista geral de itens':filtro==='baixo'?'Itens com estoque baixo':depNome(filtro))+(fBloco?' · Bloco '+fBloco:'')+(fPrat?' · Prateleira '+fPrat:'');
   const comEst=l.some(temEst),ehBaixo=filtro==='baixo';
   p.setFont('helvetica','bold');p.setFontSize(18);p.text(titulo,14,18);
   p.setFont('helvetica','normal');p.setFontSize(10);p.setTextColor(100);
