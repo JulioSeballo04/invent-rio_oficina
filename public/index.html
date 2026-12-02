@@ -502,6 +502,10 @@ ul>li{cursor:pointer}
 <div class="ov hidden" id="ovConf" role="dialog" aria-modal="true" aria-labelledby="tConf">
   <div class="dlg conf">
     <div class="fh"><div><h2 id="tConf">Conferência</h2><div class="sub" id="cEscopo"></div></div><button type="button" class="fx" data-close aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="filtros" style="margin-top:8px">
+      <label>Bloco a conferir<select id="cBloco" aria-label="Bloco a conferir"></select></label>
+      <label>Prateleira<select id="cPrat" aria-label="Prateleira a conferir"></select></label>
+    </div>
     <div class="cprog"><div class="bar" id="cBar"></div><div class="cres" id="cRes"></div></div>
     <div class="clist" id="cLista"></div>
     <div class="cfoot">
@@ -695,7 +699,6 @@ function montarFiltros(){
   $('fbPrat').innerHTML='<option value="">Todas</option>'+pr.map(b=>`<option${norm(b)===norm(fPrat)?' selected':''}>${esc(b)}</option>`).join('');
   $('fbBloco').classList.toggle('on',!!fBloco);$('fbPrat').classList.toggle('on',!!fPrat);$('fbLimpar').classList.toggle('hidden',!fBloco&&!fPrat);
 }
-const escopoTxt=()=>[nomeLista(),fBloco&&'Bloco '+fBloco,fPrat&&'Prateleira '+fPrat,$('q').value.trim()&&'busca “'+$('q').value.trim()+'”'].filter(Boolean).join(' · ');
 function buscar(txt,onde){
   const q=norm(String(txt).trim()),t=q?q.split(/\s+/):[];
   return itens.filter(i=>(onde==='todos'||(onde==='baixo'?baixo(i):i.dep===onde))&&t.every(x=>norm(i.nome+' '+depNome(i.dep)+' '+codigo(i)).includes(x)))
@@ -1060,7 +1063,6 @@ $('selOk').addEventListener('click',async()=>{
 // controle de estoque, a quantidade contada. O rascunho fica guardado neste aparelho.
 let conf=null,confSalva=null,confConfirmarPend=false;
 const nconf=(t,err)=>{$('noteConf').textContent=t||'';$('noteConf').className='note'+(err?' err':'')};
-const confChave=()=>'loc-conf:'+[filtro,fBloco,fPrat,$('q').value.trim()].join('|');
 function confGuardar(){if(!conf)return;try{localStorage.setItem(conf.chave,JSON.stringify({em:Date.now(),st:conf.st}))}catch{}}
 function confApagar(){if(!conf)return;try{localStorage.removeItem(conf.chave)}catch{}}
 function confSit(i){const r=conf.st[i.id]||{};if(r.s==='falta')return 'falta';if(r.s!=='ok')return 'pend';
@@ -1083,18 +1085,37 @@ const ICO_X='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=
 function renderConf(){$('cLista').innerHTML=conf.lista.map(linhaConf).join('');renderConfRes()}
 function atualizarLinhaConf(id){const i=conf.lista.find(x=>x.id===id),el=$('cLista').querySelector(`.crow[data-id="${CSS.escape(id)}"]`);if(!i||!el)return;
   const tmp=document.createElement('div');tmp.innerHTML=linhaConf(i);el.replaceWith(tmp.firstElementChild);renderConfRes()}
-$('confBtn').addEventListener('click',()=>{
-  const l=visiveis();if(!l.length)return note('Não há itens para conferir nesta lista.',true);
-  const chave=confChave();let st={},retomou=false;
+// Itens da conferência: depósito atual + bloco/prateleira escolhidos na própria janela
+let cBloco='',cPrat='';
+function confItens(){return noEscopo().filter(i=>(!cBloco||norm(i.bloco)===norm(cBloco))&&(!cPrat||norm(i.prateleira)===norm(cPrat)))}
+function montarSelConf(){
+  const base=noEscopo(),un=a=>[...new Map(a.map(v=>[norm(v),String(v).toUpperCase()])).values()].sort(cmp);
+  const qt=f=>base.filter(f).length;
+  const bl=un(base.map(i=>i.bloco)),pr=un(base.filter(i=>!cBloco||norm(i.bloco)===norm(cBloco)).map(i=>i.prateleira));
+  $('cBloco').innerHTML=`<option value="">Todos (${base.length})</option>`+bl.map(b=>`<option value="${esc(b)}"${norm(b)===norm(cBloco)?' selected':''}>${esc(b)} (${qt(i=>norm(i.bloco)===norm(b))})</option>`).join('');
+  $('cPrat').innerHTML='<option value="">Todas</option>'+pr.map(x=>`<option value="${esc(x)}"${norm(x)===norm(cPrat)?' selected':''}>${esc(x)}</option>`).join('');
+  $('cBloco').classList.toggle('on',!!cBloco);$('cPrat').classList.toggle('on',!!cPrat);
+}
+function iniciarConf(){
+  montarSelConf();
+  const l=confItens(),chave='loc-conf:'+[filtro,cBloco,cPrat].join('|');let st={},retomou=false;
   try{const d=JSON.parse(localStorage.getItem(chave)||'null');if(d&&d.st){st=d.st;retomou=Object.keys(d.st).some(k=>l.some(i=>i.id===k))}}catch{}
-  conf={chave,escopo:escopoTxt(),lista:l,st};confSalva=null;confConfirmarPend=false;
-  $('tConf').textContent='Conferência';$('cEscopo').textContent=conf.escopo+' · '+l.length+(l.length===1?' item':' itens');
-  if(!$('cNome').value)$('cNome').value=lerNome()||logado||'';
+  const escopo=[nomeLista(),cBloco&&'Bloco '+cBloco,cPrat&&'Prateleira '+cPrat].filter(Boolean).join(' · ');
+  conf={chave,escopo,lista:l,st};confSalva=null;confConfirmarPend=false;
+  $('tConf').textContent='Conferência';$('cEscopo').textContent=escopo+' · '+l.length+(l.length===1?' item':' itens');
   $('cAplBox').classList.toggle('hidden',!logado||!l.some(temEst));$('cApl').checked=false;
   $('cPdf').classList.add('hidden');$('cSalvar').classList.remove('hidden');$('cRecomecar').classList.remove('hidden');
-  nconf(retomou?'Continuando a conferência guardada neste aparelho.':'Marque ✓ para cada item encontrado e ✗ para o que não achou. Nos itens com estoque, digite a quantidade contada.');
-  renderConf();abrir('ovConf','cNome');
+  nconf(!l.length?'Não há itens neste bloco.':retomou?'Continuando a conferência guardada neste aparelho.':'Marque ✓ para cada item encontrado e ✗ para o que não achou. Nos itens com estoque, digite a quantidade contada.');
+  renderConf();
+}
+$('confBtn').addEventListener('click',()=>{
+  if(!noEscopo().length)return note('Não há itens para conferir nesta lista.',true);
+  cBloco=fBloco;cPrat=fPrat;
+  if(!$('cNome').value)$('cNome').value=lerNome()||logado||'';
+  iniciarConf();abrir('ovConf','cBloco');
 });
+$('cBloco').addEventListener('change',()=>{cBloco=$('cBloco').value;cPrat='';iniciarConf()});
+$('cPrat').addEventListener('change',()=>{cPrat=$('cPrat').value;iniciarConf()});
 $('cLista').addEventListener('click',e=>{
   const b=e.target.closest('button[data-c]');if(!b||!conf||confSalva)return;
   const id=b.closest('.crow').dataset.id,r=conf.st[id]||{};
@@ -1111,6 +1132,7 @@ $('cSalvar').addEventListener('click',async()=>{
   if(!conf||confSalva)return;
   const nome=$('cNome').value.trim().replace(/\s+/g,' ');if(nome.length<2){nconf('Digite seu nome para finalizar.',true);return $('cNome').focus()}
   const n=confResumo();
+  if(!conf.lista.length)return nconf('Escolha um bloco com itens.',true);
   if(n.pend===conf.lista.length)return nconf('Confira pelo menos um item antes de finalizar.',true);
   if(n.pend&&!confConfirmarPend){confConfirmarPend=true;return nconf(`Ainda há ${n.pend} ${n.pend===1?'item sem conferir':'itens sem conferir'}. Toque em Finalizar de novo para salvar assim mesmo.`,true)}
   const btn=$('cSalvar');btn.disabled=true;nconf('Salvando…');
