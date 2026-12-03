@@ -321,6 +321,19 @@ ul>li{cursor:pointer}
  .crow .cbtns{grid-column:2;grid-row:1/3}
  .cfoot .row{grid-template-columns:1fr}
 }
+
+/* filtros avançados (Filtro 1, 2, 3) */
+.filtros .favbtn{flex:none;min-height:42px;display:inline-flex;align-items:center;gap:6px;padding:0 12px}
+.filtros .favbtn.on{border-color:var(--acc);color:var(--acc2)}
+.fav{margin-top:10px;padding:12px;border:1.5px solid var(--line);border-left:6px solid var(--acc);border-radius:4px;background:var(--card);display:grid;gap:8px}
+.favrow{display:grid;grid-template-columns:70px 132px minmax(0,1fr);gap:8px;align-items:center}
+.favrow .fl{font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--mut)}
+.favrow select,.favrow input{min-height:42px}
+.favrow input.on{border-color:var(--acc)}
+.favfoot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.favfoot label{margin:0;display:flex;align-items:center;gap:8px;font-size:14px}
+.favfoot select{width:auto;min-height:38px;padding:4px 8px}
+@media(max-width:600px){.favrow{grid-template-columns:1fr 1.4fr}.favrow .fl{grid-column:1/-1;margin-bottom:-4px}}
 </style>
 </head>
 <body>
@@ -389,7 +402,14 @@ ul>li{cursor:pointer}
     <div class="filtros">
       <label>Bloco<select id="fbBloco" aria-label="Filtrar por bloco"></select></label>
       <label>Prateleira<select id="fbPrat" aria-label="Filtrar por prateleira"></select></label>
+      <button type="button" class="sec favbtn" id="favBtn" aria-expanded="false" aria-controls="fav"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span id="favTxt">Filtros</span></button>
       <button type="button" class="link hidden" id="fbLimpar">Limpar filtros</button>
+    </div>
+    <div class="fav hidden" id="fav" role="group" aria-label="Filtros pela descrição">
+      <div class="favrow"><span class="fl">Filtro 1</span><select data-op="0" aria-label="Filtro 1: tipo"><option value="c">contém</option><option value="n">não contém</option></select><input data-tx="0" maxlength="60" autocomplete="off" placeholder="Ex.: rolamento" aria-label="Filtro 1: texto"></div>
+      <div class="favrow"><span class="fl">Filtro 2</span><select data-op="1" aria-label="Filtro 2: tipo"><option value="c">contém</option><option value="n">não contém</option></select><input data-tx="1" maxlength="60" autocomplete="off" placeholder="Ex.: 6205" aria-label="Filtro 2: texto"></div>
+      <div class="favrow"><span class="fl">Filtro 3</span><select data-op="2" aria-label="Filtro 3: tipo"><option value="c">contém</option><option value="n">não contém</option></select><input data-tx="2" maxlength="60" autocomplete="off" placeholder="Ex.: 2RS" aria-label="Filtro 3: texto"></div>
+      <div class="favfoot"><label>Combinar<select id="favModo"><option value="e">todos os filtros (E)</option><option value="ou">qualquer um (OU)</option></select></label><button type="button" class="link" id="favLimpar">Limpar estes filtros</button></div>
     </div>
     <div class="count" id="count"></div>
     <div id="lista"></div>
@@ -679,7 +699,7 @@ function mostrarLista(id,busca){
   filtro=id;$('vHome').classList.add('hidden');$('vLista').classList.remove('hidden');
   $('tLista').textContent=id==='todos'?'Todos os itens':id==='baixo'?'Estoque baixo':depNome(id);
   $('sLista').textContent=id==='todos'?'Itens de todos os depósitos.':id==='baixo'?'Itens no estoque mínimo ou abaixo. Use para o pedido de compra.':'Busque pelo nome e veja o bloco e a prateleira.';
-  $('q').value=busca||'';fBloco='';fPrat='';note('');render();window.scrollTo(0,0);setTimeout(()=>$('q').focus(),30);
+  $('q').value=busca||'';fBloco='';fPrat='';limparFav();$('fav').classList.add('hidden');$('favBtn').setAttribute('aria-expanded','false');note('');render();window.scrollTo(0,0);setTimeout(()=>$('q').focus(),30);
 }
 $('deps').addEventListener('click',e=>{
   const ed=e.target.closest('.depEd');if(ed){const d=deps.find(x=>x.id===ed.dataset.ed);if(d)exigirLogin(()=>formDep(d),'Para editar o depósito, entre com usuário e senha.');return}
@@ -690,7 +710,17 @@ $('qHome').addEventListener('input',home);
 $('brand').addEventListener('click',e=>{e.preventDefault();irHome()});
 let fBloco='',fPrat='';
 const noEscopo=()=>buscar('',filtro);
-function visiveis(){return buscar($('q').value,filtro).filter(i=>(!fBloco||norm(i.bloco)===norm(fBloco))&&(!fPrat||norm(i.prateleira)===norm(fPrat)))}
+// Filtros pela descrição: cada um "contém" ou "não contém" um trecho; ignora acento, maiúsculas, espaço e hífen
+const compacto=t=>norm(t).replace(/[^a-z0-9]/g,'');
+// nome de arquivo sem acento (alguns celulares perdem o nome quando tem acento)
+const nomeArq=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'lista';
+function favAtivos(){return [0,1,2].map(k=>({op:document.querySelector(`[data-op="${k}"]`).value,tx:document.querySelector(`[data-tx="${k}"]`).value.trim()})).filter(f=>compacto(f.tx))}
+function passaFav(i,fs){if(!fs.length)return true;const n=compacto(i.nome);
+  const ok=f=>{const tem=n.includes(compacto(f.tx));return f.op==='n'?!tem:tem};
+  return $('favModo').value==='ou'?fs.some(ok):fs.every(ok)}
+function favDesc(){const fs=favAtivos();if(!fs.length)return '';
+  return fs.map(f=>(f.op==='n'?'não contém “':'contém “')+f.tx+'”').join($('favModo').value==='ou'?' ou ':' e ')}
+function visiveis(){const fs=favAtivos();return buscar($('q').value,filtro).filter(i=>(!fBloco||norm(i.bloco)===norm(fBloco))&&(!fPrat||norm(i.prateleira)===norm(fPrat))&&passaFav(i,fs))}
 function montarFiltros(){
   const base=noEscopo(),un=a=>[...new Map(a.map(v=>[norm(v),String(v).toUpperCase()])).values()].sort(cmp);
   const bl=un(base.map(i=>i.bloco));if(fBloco&&!bl.some(b=>norm(b)===norm(fBloco)))fBloco='';
@@ -747,7 +777,7 @@ function render(){
   atualizarFicha();
   if(buscando){const r=htmlBusca(l);$('count').textContent=r.count;$('lista').innerHTML=r.html;return}
   const qtd={};itens.forEach(i=>{const k=chave(i);qtd[k]=(qtd[k]||0)+1});
-  $('count').textContent=`${l.length} ${l.length===1?'item':'itens'}${fBloco?' · Bloco '+fBloco:''}${fPrat?' · Prateleira '+fPrat:''}`;
+  $('count').textContent=`${l.length} ${l.length===1?'item':'itens'}${fBloco?' · Bloco '+fBloco:''}${fPrat?' · Prateleira '+fPrat:''}${favDesc()?' · descrição '+favDesc():''}`;
   const g={};l.forEach(i=>(g[i.dep]=g[i.dep]||[]).push(i));
   $('lista').innerHTML=Object.keys(g).map(d=>`${geral()?`<div class="grp">${esc(depNome(d))}</div>`:''}<ul>${g[d].map(i=>`<li${nb()} data-id="${esc(i.id)}"><div><div class="nm">${esc(i.nome)}${qtd[chave(i)]>1?`<span class="multi">em ${qtd[chave(i)]} locais</span>`:''}${selo(i)}</div><div class="cod">${esc(codigo(i))}</div></div>${tags(i)}${botoes(i)}</li>`).join('')}</ul>`).join('');
 }
@@ -755,6 +785,13 @@ $('q').addEventListener('input',render);
 $('fbBloco').addEventListener('change',()=>{fBloco=$('fbBloco').value;fPrat='';render()});
 $('fbPrat').addEventListener('change',()=>{fPrat=$('fbPrat').value;render()});
 $('fbLimpar').addEventListener('click',()=>{fBloco='';fPrat='';render()});
+function atualizarFavBtn(){const n=favAtivos().length;$('favTxt').textContent=n?`Filtros (${n})`:'Filtros';$('favBtn').classList.toggle('on',!!n);
+  document.querySelectorAll('[data-tx]').forEach(x=>x.classList.toggle('on',!!compacto(x.value)))}
+$('favBtn').addEventListener('click',()=>{const abre=$('fav').classList.contains('hidden');$('fav').classList.toggle('hidden',!abre);$('favBtn').setAttribute('aria-expanded',String(abre));if(abre)setTimeout(()=>document.querySelector('[data-tx="0"]').focus(),30)});
+$('fav').addEventListener('input',()=>{atualizarFavBtn();render()});
+$('fav').addEventListener('change',()=>{atualizarFavBtn();render()});
+$('favLimpar').addEventListener('click',()=>{limparFav();render()});
+function limparFav(){document.querySelectorAll('[data-tx]').forEach(x=>x.value='');document.querySelectorAll('[data-op]').forEach(x=>x.value='c');$('favModo').value='e';atualizarFavBtn()}
 
 // ---------- MENUS ----------
 function fecharMenus(){document.querySelectorAll('.menu').forEach(m=>m.classList.add('hidden'));document.querySelectorAll('[aria-haspopup]').forEach(b=>b.setAttribute('aria-expanded','false'))}
@@ -1455,7 +1492,7 @@ $('pdf').addEventListener('click',async()=>{
   const comEst=l.some(temEst),ehBaixo=filtro==='baixo';
   p.setFont('helvetica','bold');p.setFontSize(18);p.text(titulo,14,18);
   p.setFont('helvetica','normal');p.setFontSize(10);p.setTextColor(100);
-  p.text(`Gerado em ${new Date().toLocaleDateString('pt-BR')}  ·  ${l.length} itens`,14,25);
+  p.text(`Gerado em ${new Date().toLocaleDateString('pt-BR')}  ·  ${l.length} itens${favDesc()?'  ·  Descrição '+favDesc():''}`.slice(0,150),14,25);
   p.setDrawColor(...AZUL);p.setLineWidth(.8);p.line(14,28,196,28);
   const est={theme:'grid',styles:{font:'helvetica',fontSize:10.5,cellPadding:2.6,lineColor:[210,214,208],lineWidth:.2,textColor:[20,25,22]},headStyles:{fillColor:[21,25,22],textColor:255},alternateRowStyles:{fillColor:[245,246,243]},columnStyles:{1:{cellWidth:26,halign:'center'},2:{cellWidth:30,halign:'center'}},margin:{left:14,right:14}};
   const g={};l.forEach(i=>(g[i.dep]=g[i.dep]||[]).push(i));let y=36;
@@ -1466,7 +1503,7 @@ $('pdf').addEventListener('click',async()=>{
     const cs={1:{cellWidth:20,halign:'center'},2:{cellWidth:24,halign:'center'}};if(comEst){cs[3]={cellWidth:24,halign:'right'};cs[4]={cellWidth:20,halign:'right'}}if(ehBaixo)cs[5]={cellWidth:26,halign:'right'};
     p.autoTable({...est,columnStyles:cs,startY:y+2.5,head:[head],body});y=p.lastAutoTable.finalY+10});
   const n=p.getNumberOfPages();for(let k=1;k<=n;k++){p.setPage(k);p.setFont('helvetica','normal');p.setFontSize(9);p.setTextColor(130);p.text(`Página ${k} de ${n}`,196,290,{align:'right'})}
-  p.save(titulo.replace(/\s+/g,'-')+'.pdf');note('PDF gerado.');
+  p.save(nomeArq(titulo)+'.pdf');note('PDF gerado.');
 });
 
 // ---------- EXPORTAR EXCEL ----------
@@ -1509,7 +1546,7 @@ $('qrPdf').addEventListener('click',()=>{
   p.setTextColor(20);p.setFont('helvetica','bold');p.setFontSize(20);p.text('Aponte a câmera do celular',105,222,{align:'center'});
   p.setFont('helvetica','normal');p.setFontSize(14);p.setTextColor(80);p.text('Digite o nome do item e veja o bloco e a prateleira.',105,232,{align:'center'});
   p.setFontSize(10);p.text(linkQR(),105,280,{align:'center',maxWidth:180});
-  p.save('Cartaz-QR-'+t.replace(/\s+/g,'-')+'.pdf');
+  p.save('Cartaz-QR-'+nomeArq(t)+'.pdf');
 });
 
 // ---------- DADOS ----------
